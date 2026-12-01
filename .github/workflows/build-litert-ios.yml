@@ -108,7 +108,10 @@ jobs:
             exports=$(xcrun dyld_info -exports "$lib")
             echo "$cfg: $(echo "$exports" | grep -c '_LiteRt') LiteRt exports"
             echo "$exports" | grep -q '_LiteRtCreateEnvironment$'
-            echo "$exports" | grep -q '_LiteRtStaticLinkedAcceleratorCpuDef$'
+            # The CPU accelerator definition the Core ML NPU shim falls back
+            # to: LiteRtStaticLinkedAcceleratorXnnpackDef since LiteRT 2.4.0,
+            # LiteRtStaticLinkedAcceleratorCpuDef before.
+            echo "$exports" | grep -Eq '_LiteRtStaticLinkedAccelerator(Xnnpack|Cpu)Def$'
             if echo "$exports" | grep -q '_TfLite'; then
               echo "::error::$cfg libLiteRt.dylib exports TfLite symbols"
               exit 1
