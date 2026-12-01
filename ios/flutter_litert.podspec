@@ -125,10 +125,9 @@ runtimes, classic delegates, and the CompiledModel API.
                                    'ios-arm64', 'LiteRt.framework', 'LiteRt')
   litert_sim_marker = File.join(framework_dir, 'LiteRt.xcframework',
                                 'ios-arm64_x86_64-simulator', 'LiteRt.framework', 'LiteRt')
-  # The Dart bindings use the LiteRT 2.3.x ABI (environment-aware model
-  # loaders, versioned accelerator definitions), so a cached 2.1.x runtime
-  # must be replaced too, not only an incomplete one.
-  litert_version = '2.3.2'
+  # The bundled runtime version: a cached runtime from an older release
+  # (2.1.x or 2.3.x) must be replaced too, not only an incomplete one.
+  litert_version = '2.4.1'
   litert_plist = File.join(framework_dir, 'LiteRt.xcframework', 'ios-arm64',
                            'LiteRt.framework', 'Info.plist')
   litert_current = File.exist?(litert_plist) &&
@@ -137,8 +136,8 @@ runtimes, classic delegates, and the CompiledModel API.
   unless File.exist?(litert_device_marker) && File.exist?(litert_sim_marker) && litert_current
     puts '[flutter_litert] Downloading LiteRT Next iOS frameworks...'
     zip = File.join(framework_dir, '_litert_ios.zip')
-    litert_zip_sha256 = 'e2bff21bae9bfc7c59e8acc7bcab8a9bab25e1798d1d49895b04b4c606dc46cc'
-    system("curl #{curl_options} 'https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.0.0/litert-ios-frameworks.zip' -o '#{zip}'")
+    litert_zip_sha256 = '00cca616aef964736893a4f1320c980f33622e0ec5e2cfe7829c723126c8161d'
+    system("curl #{curl_options} 'https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.4.1/litert-ios-frameworks.zip' -o '#{zip}'")
     abort '[flutter_litert] ERROR: Failed to download LiteRT Next iOS frameworks. Check your internet connection.' unless $?.success?
     verify_download.call(zip, litert_zip_sha256, 'The LiteRT Next iOS frameworks download')
     # Remove any stale slices first so an old arm64-only simulator slice can't

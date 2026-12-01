@@ -139,7 +139,7 @@ enum {
   kLiteRtAcceleratorDefMajorVersion = 1,
 };
 
-// The iOS LiteRT runtime is built from LiteRT v2.3.2. Its accelerator
+// The iOS LiteRT runtime is Google's LiteRT 2.4.1 build. Its accelerator
 // definition starts with an ABI header, delegate wrappers own the delegate
 // through a deleter passed to LiteRtWrapDelegate, and there is no separate
 // destroy-delegate callback in LiteRtAcceleratorDefV1. Registering the
