@@ -49,8 +49,8 @@ Engine and CPU.
   framework's own check still says iOS 13.0; `patches/litert_coreml_npu_ios.patch`
   now says iOS 16.0 for the next framework build.
 
-The iOS accelerator bridge mirrors the LiteRT 2.3.x accelerator ABI of the
-bundled runtime (built from the v2.3.2 source tag): accelerator definitions
+The iOS accelerator bridge mirrors the LiteRT 2.3.x/2.4.x accelerator ABI of
+the bundled runtime (Google's 2.4.1 runtime-only build): accelerator definitions
 start with a versioned `LiteRtAbiHeader`, and a TFLite delegate is wrapped
 together with its deleter. The macOS bridge mirrors the same ABI.
 
