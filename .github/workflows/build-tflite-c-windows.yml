@@ -21,8 +21,8 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 180
     env:
-      TF_VERSION: v2.21.0
-      TF_VERSION_NUMBER: 2.21.0
+      TF_VERSION: v2.22.0
+      TF_VERSION_NUMBER: 2.22.0
       OLD_DLL: windows/libtensorflowlite_c-win.dll
       OLD_VERSION: 2.21.0
 
