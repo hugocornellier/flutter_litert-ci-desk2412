@@ -1,0 +1,1 @@
+Throwaway CI sandbox for the desk2412 desktop runtime update. base/desk2412-main is an unmodified snapshot of google-ai-edge/flutter_litert main (028563e). This branch only exists to make GitHub register the workflows.
