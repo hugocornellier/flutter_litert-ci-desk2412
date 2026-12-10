@@ -113,7 +113,7 @@ enum GpuStorageType {
 /// GPU option.
 ///
 /// LiteRT 2.3 (`litert/c/litert_common.h`, `LiteRtGpuBackend`, identical at
-/// tags v2.3.0 and v2.3.2) defines Automatic = 0, OpenCl = 1, WebGpu = 2 and
+/// tags v2.3.0, v2.3.2 and v2.4.1) defines Automatic = 0, OpenCl = 1, WebGpu = 2 and
 /// OpenGl = 3. Of the accelerators this plugin bundles, only Android's
 /// (`libLiteRtClGlAccelerator.so`,
 /// `litert/runtime/accelerators/gpu/ml_drift_cl_gl_accelerator.cc`) reads it,

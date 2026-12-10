@@ -44,6 +44,7 @@ const Map<int, String> _statusNames = {
   8: 'kLiteRtStatusErrorWrongVersion',
   9: 'kLiteRtStatusErrorUnknown',
   10: 'kLiteRtStatusErrorAlreadyExists',
+  11: 'kLiteRtStatusErrorFailedPrecondition',
 
   100: 'kLiteRtStatusCancelled',
 
