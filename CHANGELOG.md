@@ -1,5 +1,38 @@
 ## Unreleased
 
+### Runtime updates
+
+* Linux and Windows `CompiledModel`: LiteRT 2.3.0 to 2.4.1. `libLiteRt.so`,
+  `libLiteRt.dll` and the WebGPU accelerators are the unmodified files from
+  the official `ai-edge-litert` 2.4.1 wheels; the accelerators are downloaded
+  from release `litert-desktop-gpu-v2.4.1`. The LiteRT C API changes between
+  2.3 and 2.4.1 are additions only, so the plugin's bindings do not change. A
+  `CompiledModel` error now names the new status 11,
+  `kLiteRtStatusErrorFailedPrecondition`. The download that
+  `FLUTTER_LITERT_BUNDLE_DESKTOP_RUNTIME=OFF` skips is now 17.4 MB on Linux
+  and 46 MB on Windows.
+* Linux and Windows `Interpreter`: TensorFlow Lite 2.21.0 to 2.22.0, built
+  from the TensorFlow v2.22.0 tag with the same flags as 2.21.0 (the Windows
+  library still uses the static C runtime and imports only `KERNEL32.dll`).
+  `Interpreter.version` now reports `2.22.0` on these platforms. 2.22.0 adds
+  unsigned int4 in `DEQUANTIZE`, fp16 and bf16 in `UNPACK`, fp16 in
+  `TRANSPOSE` and `DYNAMIC_UPDATE_SLICE`, up to 8D `TRANSPOSE`, and the
+  FLOAT8_E4M3FN and FLOAT8_E5M2 types. The C API is unchanged.
+* Android `Interpreter` and `CompiledModel`: LiteRT 2.3.2 to 2.4.1, from the
+  `litert` and `litert-gpu` 2.4.1 AARs on Google Maven (2.4.2, also on Maven,
+  has no release notes yet). The libraries, ABIs and exported functions the
+  plugin uses are unchanged. `android/licenses/litert-2.4.1/` holds the
+  AARs' `LICENSE` and updated `THIRD_PARTY_NOTICE.txt`. LiteRT 2.4.0
+  versioned the C ABIs of the vendor dispatch and compiler plugins, so a
+  Qualcomm NPU runtime must now be built from `litert-npu-runtime-qualcomm`
+  2.4.1 and QAIRT 2.52.0.261104, the version LiteRT 2.4.1 pins; one prepared
+  for 2.3.2 must be rebuilt. `play-services-litert` stays at 17.0.0.
+* iOS, macOS and the web are unchanged. iOS and macOS stay on TensorFlow
+  Lite 2.21.0.
+* `flutter_litert_flex` 2.1.0 (Flex built from TensorFlow 2.21.0) passes its
+  Linux and Windows tests against the 2.22.0 C library unchanged, so it
+  needs no new release.
+
 ### CompiledModel
 
 * **GPU storage type and backend.** `CompiledModelConfig` takes a
