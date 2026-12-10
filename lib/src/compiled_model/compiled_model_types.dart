@@ -131,7 +131,7 @@ enum GpuBackend {
   openCl,
 
   /// OpenGL ES: `backend = 3`. LiteRT's own comment on the value
-  /// (`litert/c/litert_common.h`, tag v2.3.2) reads:
+  /// (`litert/c/litert_common.h`, tags v2.3.2 and v2.4.1) reads:
   ///
   /// ```c
   /// kLiteRtGpuBackendOpenGl = 3,  // Experimental, do not use.

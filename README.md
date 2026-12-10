@@ -552,10 +552,10 @@ validates integration only, because it has no Neural Engine; the iOS figures in
 
 > **This is not a drop-in feature.** Unlike Apple, where the Neural Engine
 > works with no setup, Android NPU requires *you* to supply the vendor runtime.
-> Qualcomm's public QAIRT archive is a ~2.6 GB one-time download on your build
+> Qualcomm's public QAIRT archive is a ~3.0 GB one-time download on your build
 > machine. Seven of its libraries, plus LiteRT's two Qualcomm libraries from
 > Google Maven, are staged and wired into Gradle by absolute path. What ships is
-> far smaller: **about 110 MB per SoC generation**, or ~330 MB if you bundle
+> far smaller: **about 117 MB per SoC generation**, or ~350 MB if you bundle
 > v73, v75, and v79 together. A fused APK covers **one
 > generation only**, so broad distribution wants Play Feature Delivery, which
 > sends a device just the module matching its chip. Budget real integration
@@ -576,10 +576,10 @@ Requirements:
 
 - Android API 31 or newer and `arm64-v8a`;
 - a vendor/SoC supported by the selected LiteRT runtime;
-- the Qualcomm runtime libraries matching the bundled LiteRT version (2.3.2):
+- the Qualcomm runtime libraries matching the bundled LiteRT version (2.4.1):
   `libLiteRtCompilerPlugin_Qualcomm.so` and `libLiteRtDispatch_Qualcomm.so`
-  from the `com.google.ai.edge.litert:litert-npu-runtime-qualcomm:2.3.2` AAR,
-  plus the seven QAIRT 2.50.0.260828 libraries for the device's HTP
+  from the `com.google.ai.edge.litert:litert-npu-runtime-qualcomm:2.4.1` AAR,
+  plus the seven QAIRT 2.52.0.261104 libraries for the device's HTP
   generation;
 - `packaging { jniLibs { useLegacyPackaging = true } }` in the app module,
   because LiteRT must scan real files rather than compressed APK entries.
@@ -662,7 +662,8 @@ missed the conservative 1% CPU-reference tolerance and must not be enabled
 without application-level accuracy validation. These results were recorded with
 LiteRT 2.1.6 and QAIRT 2.47. On LiteRT 2.3.2 with QAIRT 2.50, the Galaxy S23
 model matrix has so far been re-run; the guide lists what changed there,
-including NPU cells that selfie segmentation no longer passes.
+including NPU cells that selfie segmentation no longer passes. The matrix has
+not yet been re-run on LiteRT 2.4.1 with QAIRT 2.52.
 
 ### CompiledModel GPU on Android
 
@@ -747,7 +748,7 @@ final model = CompiledModel.fromFileWithConfig(
 * `gpuBackend` picks the GPU API of Android's GPU accelerator:
   `GpuBackend.openCl` (`backend = 1`) or `GpuBackend.openGl`
   (`backend = 3`, OpenGL ES). LiteRT's own comment on that value
-  (`litert/c/litert_common.h`, tag v2.3.2) is
+  (`litert/c/litert_common.h`, tags v2.3.2 and v2.4.1) is
   `kLiteRtGpuBackendOpenGl = 3,  // Experimental, do not use.` By default
   the accelerator uses OpenCL, and OpenGL ES when the device has no OpenCL;
   with `openCl` a device without OpenCL fails instead.
@@ -1994,7 +1995,7 @@ flutter_litert bundles one native runtime per API on most platforms. The classic
 
 | Platform | Interpreter runtime | CompiledModel runtime |
 |----------|---------------------|-----------------------|
-| Android | LiteRT 2.3.2 (CPU / XNNPACK) | LiteRT 2.3.2, the same library (CPU / OpenCL/GL GPU / app-provided NPU) |
+| Android | LiteRT 2.4.1 (CPU / XNNPACK) | LiteRT 2.4.1, the same library (CPU / OpenCL/GL GPU / app-provided NPU) |
 | iOS | TensorFlow Lite 2.21.0 | LiteRT 2.3.2 (CPU / Metal GPU / Core ML NPU) |
 | macOS | TensorFlow Lite 2.21.0 | LiteRT 2.3.0 (CPU / Metal GPU / Core ML NPU) |
 | Windows | TensorFlow Lite 2.22.0 | LiteRT Next 2.4.1 |
@@ -2002,7 +2003,7 @@ flutter_litert bundles one native runtime per API on most platforms. The classic
 | Web | LiteRT.js 2.6.0 / TFLite.js (WASM) | LiteRT.js 2.6.0 (WASM / WebGPU) |
 
 Bundling:
-- Android: the runtime comes from Google's official Maven AARs (`com.google.ai.edge.litert`), extracted automatically by Gradle. The plugin takes `libLiteRt.so` for `arm64-v8a`, `armeabi-v7a`, and `x86_64` from the `litert` 2.3.2 AAR, and `libLiteRtClGlAccelerator.so` by default for `arm64-v8a` and `x86_64` from the `litert-gpu` 2.3.2 AAR. The `Interpreter` and `CompiledModel` both load that one `libLiteRt.so`. 32-bit `x86` is not packaged, and `minSdk` is 24. The AARs' Java classes are not added to the app. SoC-specific NPU runtimes remain app-provided.
+- Android: the runtime comes from Google's official Maven AARs (`com.google.ai.edge.litert`), extracted automatically by Gradle. The plugin takes `libLiteRt.so` for `arm64-v8a`, `armeabi-v7a`, and `x86_64` from the `litert` 2.4.1 AAR, and `libLiteRtClGlAccelerator.so` by default for `arm64-v8a` and `x86_64` from the `litert-gpu` 2.4.1 AAR. The `Interpreter` and `CompiledModel` both load that one `libLiteRt.so`. 32-bit `x86` is not packaged, and `minSdk` is 24. The AARs' Java classes are not added to the app. SoC-specific NPU runtimes remain app-provided.
 - iOS: the Interpreter ships as TensorFlowLiteC xcframeworks (SPM remote binary targets, or vendored via CocoaPods); CompiledModel ships as the `LiteRt` and `LiteRtMetalAccelerator` xcframeworks (release `litert-ios-v2.0.0`, the same files for SPM and CocoaPods): the runtime is built from the LiteRT v2.3.2 source tag with LiteRT's runtime-only export list, and the Metal accelerator is Google's v2.3.0 release build. Both are built for iOS 15.0, which is the plugin's minimum.
 - macOS: the Interpreter is the prebuilt TensorFlow Lite C library; CompiledModel is the `libLiteRt` and `libLiteRtMetalAccelerator` pair from the official `ai-edge-litert` 2.3.0 wheel (LiteRT 2.3.2 ships no new macOS binaries), plus a Core ML NPU delegate built from the LiteRT v2.3.2 source; all bundled via CocoaPods or SPM.
 - Windows, Linux: the Interpreter is the prebuilt TensorFlow Lite C library bundled via CMake; CompiledModel is the `libLiteRt` library from the official `ai-edge-litert` 2.4.1 wheel, bundled via CMake. Both are x86_64 only. See [Linux and Windows build options](#linux-and-windows-build-options) for Linux arm64 and for leaving the CompiledModel runtime out of the bundle.
@@ -2032,7 +2033,7 @@ With `OFF` the plugin skips a 17.4 MB download and 26 MB of bundle on Linux, and
 
 ### Open-source notices for the Android runtime
 
-Google's `litert` and `litert-gpu` 2.3.2 AARs carry a `LICENSE` (Apache 2.0) and a `THIRD_PARTY_NOTICE.txt` for the code compiled into `libLiteRt.so` and `libLiteRtClGlAccelerator.so`. Several of those licences (BSD-style ones among them) require the copyright notice to be reproduced with binary redistributions. The plugin extracts only the `.so` files, so it ships both notice files unchanged in [`android/licenses/litert-2.3.2/`](android/licenses/litert-2.3.2/) (the two AARs carry identical copies). An Android app that bundles the plugin's runtime (the default build, or `flutterLitert.runtime=auto`) should include them in its open-source notices. Neither Flutter's `showLicensePage` nor the Android build adds them for you. With `flutterLitert.runtime=playServices` the APK contains no LiteRT runtime from the plugin. An app that packages a Qualcomm NPU runtime should also include the notices from the `litert-npu-runtime-qualcomm` AAR, whose `THIRD_PARTY_NOTICE.txt` differs from these, and from QAIRT.
+Google's `litert` and `litert-gpu` 2.4.1 AARs carry a `LICENSE` (Apache 2.0) and a `THIRD_PARTY_NOTICE.txt` for the code compiled into `libLiteRt.so` and `libLiteRtClGlAccelerator.so`. Several of those licences (BSD-style ones among them) require the copyright notice to be reproduced with binary redistributions. The plugin extracts only the `.so` files, so it ships both notice files unchanged in [`android/licenses/litert-2.4.1/`](android/licenses/litert-2.4.1/) (the two AARs carry identical copies). An Android app that bundles the plugin's runtime (the default build, or `flutterLitert.runtime=auto`) should include them in its open-source notices. Neither Flutter's `showLicensePage` nor the Android build adds them for you. With `flutterLitert.runtime=playServices` the APK contains no LiteRT runtime from the plugin. An app that packages a Qualcomm NPU runtime should also include the notices from the `litert-npu-runtime-qualcomm` AAR, whose `THIRD_PARTY_NOTICE.txt` differs from these, and from QAIRT.
 
 ## Web support
 
