@@ -61,12 +61,12 @@ let package = Package(
         // RTLD_DEFAULT registration probe instead.
         .binaryTarget(
             name: "LiteRt",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.4.1/LiteRt-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/apple241-litert-ios-v2.4.1/LiteRt-spm.xcframework.zip",
             checksum: "4b0e4d0ba83c9228587d0e2a4520a4b945903ffc7b12be7be1317978c4775da4"
         ),
         .binaryTarget(
             name: "LiteRtMetalAccelerator",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.4.1/LiteRtMetalAccelerator-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/apple241-litert-ios-v2.4.1/LiteRtMetalAccelerator-spm.xcframework.zip",
             checksum: "e0f5998031a02d595a60e91bcfcbb13e57ee999a5890a5f4470be18a70bf2a1d"
         ),
         .target(

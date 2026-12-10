@@ -137,7 +137,7 @@ runtimes, classic delegates, and the CompiledModel API.
     puts '[flutter_litert] Downloading LiteRT Next iOS frameworks...'
     zip = File.join(framework_dir, '_litert_ios.zip')
     litert_zip_sha256 = '00cca616aef964736893a4f1320c980f33622e0ec5e2cfe7829c723126c8161d'
-    system("curl #{curl_options} 'https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.4.1/litert-ios-frameworks.zip' -o '#{zip}'")
+    system("curl #{curl_options} 'https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/apple241-litert-ios-v2.4.1/litert-ios-frameworks.zip' -o '#{zip}'")
     abort '[flutter_litert] ERROR: Failed to download LiteRT Next iOS frameworks. Check your internet connection.' unless $?.success?
     verify_download.call(zip, litert_zip_sha256, 'The LiteRT Next iOS frameworks download')
     # Remove any stale slices first so an old arm64-only simulator slice can't
