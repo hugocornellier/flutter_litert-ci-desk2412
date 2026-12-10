@@ -24,7 +24,7 @@ jobs:
       TF_VERSION: v2.22.0
       TF_VERSION_NUMBER: 2.22.0
       OLD_DLL: windows/libtensorflowlite_c-win.dll
-      OLD_VERSION: 2.21.0
+      OLD_VERSION: 2.22.0
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

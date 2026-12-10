@@ -20,7 +20,7 @@ jobs:
       TF_VERSION_NUMBER: 2.22.0
       MAX_GLIBC: '2.38'
       OLD_LIB: linux/lib/libtensorflowlite_c-linux.so
-      OLD_VERSION: 2.21.0
+      OLD_VERSION: 2.22.0
       OUT: out
 
     steps:
