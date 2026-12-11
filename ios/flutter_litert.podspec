@@ -98,7 +98,7 @@ runtimes, classic delegates, and the CompiledModel API.
     puts '[flutter_litert] Downloading TensorFlow Lite iOS frameworks...'
     zip = File.join(framework_dir, '_tflite_ios.zip')
     tflite_zip_sha256 = '04faba0bf9def1ebb9c3a12e89fe66c2644a0c045e73eb992b2618b792f7b20e'
-    system("curl #{curl_options} 'https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.22.0-xnn1/ios-frameworks.zip' -o '#{zip}'")
+    system("curl #{curl_options} 'https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/appletf222-tflite-ios-v2.22.0-xnn1/ios-frameworks.zip' -o '#{zip}'")
     abort '[flutter_litert] ERROR: Failed to download TFLite iOS frameworks. Check your internet connection.' unless $?.success?
     verify_download.call(zip, tflite_zip_sha256, 'The TFLite iOS frameworks download')
     # Remove the old frameworks first so no file of an earlier release (or its
