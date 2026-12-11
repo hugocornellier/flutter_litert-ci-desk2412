@@ -275,6 +275,16 @@ jobs:
           open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
+      # Sandbox only (hugocornellier/flutter_litert-ci-desk2412): not for
+      # upstream. The step of the same name in flutter-ci.yml explains it.
+      - name: Sandbox only, give the package its own directory name
+        if: matrix.lane == 'desktop-macos' || matrix.lane == 'ios-simulator'
+        run: |
+          cp -R "$GITHUB_WORKSPACE" "$RUNNER_TEMP/flutter_litert"
+          sed -i '' "s|^    path: \.\./\$|    path: $RUNNER_TEMP/flutter_litert|" example/pubspec.yaml
+          grep -n -A1 "^  flutter_litert:" example/pubspec.yaml
+          (cd example && flutter pub get)
+
       # The runs, for every lane without an emulator.
       - name: Run the tests
         if: ${{ !matrix.android }}

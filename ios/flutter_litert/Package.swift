@@ -34,17 +34,17 @@ let package = Package(
         // scripts/wrap_litert_ios_frameworks.sh.)
         .binaryTarget(
             name: "TensorFlowLiteC",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.22.0-xnn1/TensorFlowLiteC-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/appletf222-tflite-ios-v2.22.0-xnn1/TensorFlowLiteC-spm.xcframework.zip",
             checksum: "9def8f4951be8d8add63aee37e94591907f965c063746dadc66e71b457e7f168"
         ),
         .binaryTarget(
             name: "TensorFlowLiteCMetal",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.22.0-xnn1/TensorFlowLiteCMetal-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/appletf222-tflite-ios-v2.22.0-xnn1/TensorFlowLiteCMetal-spm.xcframework.zip",
             checksum: "b9bb091c18cf03fa24c29b24f15503778b364f58ee99c8987e030745f5d9dda1"
         ),
         .binaryTarget(
             name: "TensorFlowLiteCCoreML",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.22.0-xnn1/TensorFlowLiteCCoreML-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/appletf222-tflite-ios-v2.22.0-xnn1/TensorFlowLiteCCoreML-spm.xcframework.zip",
             checksum: "d374521a690d4fee26317ce8a3a6e39ff52da349378637c01773c0d8011b7377"
         ),
         // LiteRT Next runtime + Metal accelerator (CompiledModel API). These
@@ -61,12 +61,12 @@ let package = Package(
         // RTLD_DEFAULT registration probe instead.
         .binaryTarget(
             name: "LiteRt",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.4.1/LiteRt-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/apple241-litert-ios-v2.4.1/LiteRt-spm.xcframework.zip",
             checksum: "4b0e4d0ba83c9228587d0e2a4520a4b945903ffc7b12be7be1317978c4775da4"
         ),
         .binaryTarget(
             name: "LiteRtMetalAccelerator",
-            url: "https://github.com/google-ai-edge/flutter_litert/releases/download/litert-ios-v2.4.1/LiteRtMetalAccelerator-spm.xcframework.zip",
+            url: "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/apple241-litert-ios-v2.4.1/LiteRtMetalAccelerator-spm.xcframework.zip",
             checksum: "e0f5998031a02d595a60e91bcfcbb13e57ee999a5890a5f4470be18a70bf2a1d"
         ),
         .target(
