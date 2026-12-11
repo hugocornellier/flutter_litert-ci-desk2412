@@ -27,8 +27,13 @@
   Qualcomm NPU runtime must now be built from `litert-npu-runtime-qualcomm`
   2.4.1 and QAIRT 2.52.0.261104, the version LiteRT 2.4.1 pins; one prepared
   for 2.3.2 must be rebuilt. `play-services-litert` stays at 17.0.0.
-* iOS, macOS and the web are unchanged. iOS and macOS stay on TensorFlow
-  Lite 2.21.0.
+* The iOS, macOS and web runtimes are unchanged. iOS and macOS stay on
+  TensorFlow Lite 2.21.0.
+* macOS: the prebuilt helper library `libtflite_custom_ops.dylib` (arm64 and
+  x86_64) is rebuilt from `src/`. It now contains the error reporter and the
+  `Convolution2DTransposeBias` checks from #41, which the previous build
+  predated, and no longer links `libtensorflowlite_c-mac.dylib`, whose
+  symbols it never used.
 * `flutter_litert_flex` 2.1.0 (Flex built from TensorFlow 2.21.0) passes its
   Linux and Windows tests against the 2.22.0 C library unchanged, so it
   needs no new release.
@@ -159,8 +164,7 @@
   default reporter. Errors raised while the model loads still go to the
   default reporter.
   * It needs flutter_litert's native helper library, which every app
-    bundles; otherwise the setter throws `UnsupportedError`. The prebuilt
-    macOS helper library must be rebuilt to contain it.
+    bundles; otherwise the setter throws `UnsupportedError`.
   * On the web the reporter is recorded but never called: TFLite.js has no
     error reporter hook.
 * **`Tensor.shapeSignature`**, mirroring `TfLiteTensorGetDimsSignature`

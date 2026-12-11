@@ -190,6 +190,13 @@ jobs:
         working-directory: example
         run: flutter test integration_test/interpreter_coexistence_test.dart -d macos --timeout 600s
 
+      # InterpreterOptions.errorReporter goes through the prebuilt helper
+      # library (Resources/libtflite_custom_ops.dylib) the app bundles, so
+      # only a built app can run it.
+      - name: Run Interpreter error reporter tests (macOS desktop)
+        working-directory: example
+        run: flutter test integration_test/interpreter_error_reporter_test.dart -d macos --timeout 600s
+
       # The classic delegates, on the only runner in this workflow with a real
       # accelerator. All three suites assert hasActiveDelegate, so a delegate
       # that stops applying and silently retries on CPU fails here instead of

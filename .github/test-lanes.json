@@ -173,6 +173,7 @@
         "example/integration_test/compiled_model_test.dart",
         "example/integration_test/macos_gpu_cache_test.dart",
         "example/integration_test/interpreter_coexistence_test.dart",
+        "example/integration_test/interpreter_error_reporter_test.dart",
         "example/integration_test/metal_delegate_test.dart",
         "example/integration_test/xnnpack_delegate_test.dart",
         "example/integration_test/coreml_delegate_test.dart"
