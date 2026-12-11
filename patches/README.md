@@ -247,11 +247,14 @@ framework from the same TensorFlow version with this patch applied.
 
 **Packaged macOS artifact.** The dylib committed at
 `macos/flutter_litert/Sources/flutter_litert/Resources/libtensorflowlite_coreml-mac.dylib`
-was rebuilt from TensorFlow `v2.21.0` by
-[workflow run 42666219391](https://github.com/google-ai-edge/flutter_litert/actions/runs/42666219391)
-with this patch applied. Its SHA-256 is
-`7b2cc71c071036c9bb7fc7f13a089bbdd03c4d1afaea661364a19a9dbd56a937`.
-The previous `v2.20.0` build, from
+was rebuilt from TensorFlow `v2.22.0` by
+`build-coreml-macos.yml` run 48699777460 on the sandbox repository
+`hugocornellier/flutter_litert-ci-desk2412` with this patch applied. Its SHA-256 is
+`2057646f2c823840d2ead661d6e0fd14dcbf3617948e01f2f67e751d8b3ae15f`.
+The `v2.21.0` build, from
+[workflow run 42666219391](https://github.com/google-ai-edge/flutter_litert/actions/runs/42666219391),
+had SHA-256 `7b2cc71c071036c9bb7fc7f13a089bbdd03c4d1afaea661364a19a9dbd56a937`.
+The earlier `v2.20.0` build, from
 [workflow run 30707513086](https://github.com/google-ai-edge/flutter_litert/actions/runs/30707513086),
 had SHA-256 `c33c4e904613aed37a409b2805db7099edc4a8952f3e4794f5e84e58c5654580`.
 
