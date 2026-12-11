@@ -5,9 +5,12 @@
 Shipped and validated on a physical device. Both distribution channels carry
 the patched Core ML framework with the NPU entry points:
 
-- SwiftPM pins `TensorFlowLiteCCoreML` to the `coreml-ios-v1.1.0` release;
-- CocoaPods downloads it from `libs-v0.1.9`, and the podspec re-downloads when
-  the NPU symbol is missing rather than trusting a cached file.
+- SwiftPM pins `TensorFlowLiteCCoreML` to the `tflite-ios-v2.22.0-xnn1`
+  release (TensorFlow v2.22.0, built with the other two TensorFlow Lite
+  frameworks);
+- CocoaPods downloads it in that release's `ios-frameworks.zip`, and the
+  podspec re-downloads when the NPU symbol is missing rather than trusting a
+  cached file.
 
 Earlier releases pointed both channels at a framework predating the NPU entry
 points, so accelerator registration failed on device with
@@ -79,7 +82,7 @@ Engine hardware.
 
 `.github/workflows/build-coreml-ios.yml` applies both
 `patches/coreml_mean_padding.patch` and
-`patches/litert_coreml_npu_ios.patch` to TensorFlow v2.21.0. It builds an arm64
+`patches/litert_coreml_npu_ios.patch` to TensorFlow v2.22.0. It builds an arm64
 device framework and arm64+x86_64 simulator framework, writes the required
 bundle plists, assembles the xcframework, and verifies the ordinary and
 NPU-specific exported symbols.
