@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../custom_allocation_flags.dart';
+import 'custom_allocation.dart';
 import 'interpreter_options.dart';
 import 'js_interop/model_tensor_info.dart';
 import 'js_interop/tflite_js.dart';
@@ -303,6 +305,31 @@ class Interpreter {
     }
     throw ArgumentError("'$opName' is not a valid output name.");
   }
+
+  /// The interpreter-wide tensor index of the input at [inputIndex],
+  /// mirroring `TfLiteInterpreterGetInputTensorIndex` in the TensorFlow Lite
+  /// C API. Throws an [UnsupportedError] on web.
+  int getInputTensorIndex(int inputIndex) => throw UnsupportedError(
+    'Interpreter.getInputTensorIndex is not supported on web',
+  );
+
+  /// The interpreter-wide tensor index of the output at [outputIndex],
+  /// mirroring `TfLiteInterpreterGetOutputTensorIndex` in the TensorFlow Lite
+  /// C API. Throws an [UnsupportedError] on web.
+  int getOutputTensorIndex(int outputIndex) => throw UnsupportedError(
+    'Interpreter.getOutputTensorIndex is not supported on web',
+  );
+
+  /// Makes a tensor use [allocation] as its buffer, mirroring
+  /// `TfLiteInterpreterSetCustomAllocationForTensor` in the TensorFlow Lite C
+  /// API. Throws an [UnsupportedError] on web.
+  void setCustomAllocationForTensor(
+    int tensorIndex,
+    CustomAllocation allocation, {
+    int flags = CustomAllocationFlags.none,
+  }) => throw UnsupportedError(
+    'Interpreter.setCustomAllocationForTensor is not supported on web',
+  );
 
   /// No-op on web.
   void resetVariableTensors() {}

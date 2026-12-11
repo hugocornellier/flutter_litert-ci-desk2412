@@ -5,6 +5,8 @@
 
 import 'dart:typed_data';
 
+import '../custom_allocation_flags.dart';
+import 'custom_allocation.dart';
 import 'interpreter_options.dart';
 import 'signature_runner.dart';
 import 'tensor.dart';
@@ -159,6 +161,31 @@ class Interpreter {
   /// Gets index of an output given the op name of the output.
   int getOutputIndex(String opName) => throw UnsupportedError(
     'Interpreter.getOutputIndex is not supported on this platform',
+  );
+
+  /// The interpreter-wide tensor index of the input at [inputIndex],
+  /// mirroring `TfLiteInterpreterGetInputTensorIndex` in the TensorFlow Lite
+  /// C API. Throws an [UnsupportedError] on this platform.
+  int getInputTensorIndex(int inputIndex) => throw UnsupportedError(
+    'Interpreter.getInputTensorIndex is not supported on this platform',
+  );
+
+  /// The interpreter-wide tensor index of the output at [outputIndex],
+  /// mirroring `TfLiteInterpreterGetOutputTensorIndex` in the TensorFlow Lite
+  /// C API. Throws an [UnsupportedError] on this platform.
+  int getOutputTensorIndex(int outputIndex) => throw UnsupportedError(
+    'Interpreter.getOutputTensorIndex is not supported on this platform',
+  );
+
+  /// Makes a tensor use [allocation] as its buffer, mirroring
+  /// `TfLiteInterpreterSetCustomAllocationForTensor` in the TensorFlow Lite C
+  /// API. Throws an [UnsupportedError] on this platform.
+  void setCustomAllocationForTensor(
+    int tensorIndex,
+    CustomAllocation allocation, {
+    int flags = CustomAllocationFlags.none,
+  }) => throw UnsupportedError(
+    'Interpreter.setCustomAllocationForTensor is not supported on this platform',
   );
 
   /// Sets every variable tensor to zero on native platforms; it does not

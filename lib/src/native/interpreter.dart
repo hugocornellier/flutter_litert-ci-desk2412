@@ -26,6 +26,8 @@ import '../bindings/tensorflow_lite_bindings_generated.dart';
 import '../ffi/helper.dart';
 import '../util/flutter_asset_utils_stub.dart'
     if (dart.library.ui) '../util/flutter_asset_utils.dart';
+import '../custom_allocation_flags.dart';
+import 'custom_allocation.dart';
 import 'error_reporter.dart';
 import 'interpreter_options.dart';
 import 'model.dart';
@@ -86,6 +88,10 @@ class Interpreter {
   List<Tensor>? _outputTensors;
 
   ErrorReporterHandle? _errorReporter;
+
+  // Allocations set with setCustomAllocationForTensor, by tensor index. Held
+  // so the memory stays reachable (and cannot be freed) while in use.
+  final Map<int, CustomAllocation> _customAllocations = {};
 
   int? _inputTensorsCount;
   int? _outputTensorsCount;
@@ -296,6 +302,8 @@ class Interpreter {
     }
     _errorReporter?.release();
     _errorReporter = null;
+    _customAllocations.values.forEach(releaseCustomAllocation);
+    _customAllocations.clear();
     _deleted = true;
   }
 
@@ -556,6 +564,156 @@ class Interpreter {
   /// Gets index of an output given the op name of the output.
   int getOutputIndex(String opName) =>
       _findTensorIndex(opName, getOutputTensors(), 'Output');
+
+  /// The interpreter-wide tensor index of the input at [inputIndex] (an index
+  /// into the model's inputs, as for [getInputTensor]).
+  ///
+  /// Mirrors `TfLiteInterpreterGetInputTensorIndex` in the TensorFlow Lite C
+  /// API (`c_api_experimental.h`, TF v2.22.0): "Returns the tensor index
+  /// corresponding to the input tensor". Tensor indices are what
+  /// [setCustomAllocationForTensor] takes. The C function does not check
+  /// [inputIndex], so this throws a [RangeError] for an index outside
+  /// `0 <= inputIndex < inputTensorCount`.
+  ///
+  /// Throws an [UnsupportedError] when the runtime does not export the C
+  /// function.
+  int getInputTensorIndex(int inputIndex) {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    _requireSymbol(
+      'TfLiteInterpreterGetInputTensorIndex',
+      'Interpreter.getInputTensorIndex',
+    );
+    RangeError.checkValidIndex(
+      inputIndex,
+      null,
+      'inputIndex',
+      tfliteBinding.TfLiteInterpreterGetInputTensorCount(_interpreter),
+    );
+    return tfliteBinding.TfLiteInterpreterGetInputTensorIndex(
+      _interpreter,
+      inputIndex,
+    );
+  }
+
+  /// The interpreter-wide tensor index of the output at [outputIndex] (an
+  /// index into the model's outputs, as for [getOutputTensor]).
+  ///
+  /// Mirrors `TfLiteInterpreterGetOutputTensorIndex` in the TensorFlow Lite C
+  /// API (`c_api_experimental.h`, TF v2.22.0): "Returns the tensor index
+  /// corresponding to the output tensor". Throws a [RangeError] for an index
+  /// outside `0 <= outputIndex < outputTensorCount`, and an
+  /// [UnsupportedError] when the runtime does not export the C function.
+  int getOutputTensorIndex(int outputIndex) {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    _requireSymbol(
+      'TfLiteInterpreterGetOutputTensorIndex',
+      'Interpreter.getOutputTensorIndex',
+    );
+    RangeError.checkValidIndex(
+      outputIndex,
+      null,
+      'outputIndex',
+      tfliteBinding.TfLiteInterpreterGetOutputTensorCount(_interpreter),
+    );
+    return tfliteBinding.TfLiteInterpreterGetOutputTensorIndex(
+      _interpreter,
+      outputIndex,
+    );
+  }
+
+  /// Makes the tensor at [tensorIndex] use [allocation] as its buffer instead
+  /// of memory in the interpreter's arena, for example to read an output in
+  /// place or to share an input buffer with other code.
+  ///
+  /// Mirrors `TfLiteInterpreterSetCustomAllocationForTensor` in the
+  /// TensorFlow Lite C API (`c_api_experimental.h`, TF v2.22.0; the C++
+  /// `Interpreter::SetCustomAllocationForTensor`): "Assigns (or reassigns) a
+  /// custom memory allocation for the given tensor. `flags` is a bitmask, see
+  /// TfLiteCustomAllocationFlags. The runtime does NOT take ownership of the
+  /// underlying memory." It is marked "an experimental API and subject to
+  /// change". [tensorIndex] is an interpreter-wide tensor index; use
+  /// [getInputTensorIndex] or [getOutputTensorIndex] for inputs and outputs.
+  ///
+  /// The official conditions apply: the tensor must be one the arena
+  /// allocates ("In general, this is true for I/O tensors & variable
+  /// tensors"), [allocation] must hold at least the tensor's size in bytes
+  /// ("This condition is checked again if any tensors are resized"), and
+  /// [CustomAllocation.data] must be aligned to
+  /// [CustomAllocation.defaultTensorAlignment] unless [flags] contains
+  /// [CustomAllocationFlags.skipAlignCheck].
+  ///
+  /// "User needs to call TfLiteInterpreterAllocateTensors() after this", so
+  /// this marks the interpreter unallocated: call [allocateTensors] before
+  /// [invoke] ([run] and [runForMultipleInputs] do it for you). A buffer that
+  /// is too small makes [allocateTensors] throw.
+  ///
+  /// The interpreter keeps [allocation] until it is closed or the tensor is
+  /// given another allocation, and [CustomAllocation.free] refuses to free it
+  /// meanwhile.
+  ///
+  /// Throws a [RangeError] for an invalid [tensorIndex], a [StateError] if the
+  /// allocation was freed or the runtime rejects it (a tensor the arena does
+  /// not allocate, or misaligned data), and an [UnsupportedError] when the
+  /// runtime does not export the C function.
+  void setCustomAllocationForTensor(
+    int tensorIndex,
+    CustomAllocation allocation, {
+    int flags = CustomAllocationFlags.none,
+  }) {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    checkState(!allocation.isFreed, message: 'CustomAllocation already freed.');
+    _requireSymbol(
+      'TfLiteInterpreterSetCustomAllocationForTensor',
+      'Interpreter.setCustomAllocationForTensor',
+    );
+    // The C function indexes the tensor array without a bounds check;
+    // TfLiteInterpreterGetTensor returns null for an invalid index.
+    if (tensorIndex < 0 ||
+        (tfliteProvidesSymbol('TfLiteInterpreterGetTensor') &&
+            tfliteBinding.TfLiteInterpreterGetTensor(
+                  _interpreter,
+                  tensorIndex,
+                ) ==
+                nullptr)) {
+      throw RangeError.value(
+        tensorIndex,
+        'tensorIndex',
+        'Not a tensor index of this interpreter',
+      );
+    }
+    final custom = calloc<TfLiteCustomAllocation>();
+    try {
+      custom.ref
+        ..data = allocation.data
+        ..bytes = allocation.bytes;
+      checkTfLiteStatus(
+        'TfLiteInterpreterSetCustomAllocationForTensor',
+        tfliteBinding.TfLiteInterpreterSetCustomAllocationForTensor(
+          _interpreter,
+          tensorIndex,
+          custom,
+          flags,
+        ),
+      );
+    } finally {
+      calloc.free(custom);
+    }
+    retainCustomAllocation(allocation);
+    final previous = _customAllocations[tensorIndex];
+    _customAllocations[tensorIndex] = allocation;
+    if (previous != null) releaseCustomAllocation(previous);
+    _allocated = false;
+    // Tensor wrappers cache nothing about the buffer, but the cached lists
+    // are rebuilt after the next allocation like after a resize.
+    _inputTensors = null;
+    _outputTensors = null;
+  }
+
+  static void _requireSymbol(String symbol, String feature) {
+    if (!tfliteProvidesSymbol(symbol)) {
+      throw tfliteSymbolUnsupported(symbol, feature);
+    }
+  }
 
   /// Sets every variable tensor to zero (an int8 tensor to its quantization
   /// zero point), the same state [allocateTensors] leaves them in.
