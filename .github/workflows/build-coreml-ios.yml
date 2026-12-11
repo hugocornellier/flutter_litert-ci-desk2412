@@ -90,6 +90,11 @@ jobs:
       - name: Patch apple_support so Objective-C compiles get the Xcode env
         run: sh scripts/patch_tf_apple_support.sh ~/tf-src
 
+      # TF v2.22.0 (rules_python 2.2.0, bootstrap_impl=script): rules_apple's
+      # tools must use rules_python's py_binary. See the script.
+      - name: Patch rules_apple so its Python tools use rules_python
+        run: sh scripts/patch_tf_rules_apple.sh ~/tf-src
+
       - name: Apply flutter_litert Core ML patches
         run: |
           cd ~/tf-src

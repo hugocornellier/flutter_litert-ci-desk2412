@@ -8,6 +8,8 @@
 #   - pthreadpool: whether the compiled source carries
 #     patches/pthreadpool_apple_spin.patch (scripts/patch_tf_pthreadpool.sh).
 #     With --require-pthreadpool-patch, a missing patch fails the step.
+#   - rules_apple: whether its tools load py_binary from rules_python
+#     (patches/rules_apple_rules_python_py_rules.patch).
 #   - rules_cc: its version, and whether its all_cc_compile_actions group
 #     already lists objc-compile and objc++-compile. If it does,
 #     patches/apple_support_objc_compile_actions.patch adds nothing (it only
@@ -39,6 +41,17 @@ if [ -f "$pp/src/pthreads.c" ]; then
 else
   echo "pthreadpool: not fetched by this build"
   [ "$require_pp" = "--require-pthreadpool-patch" ] && exit 1
+fi
+
+ra="$ext/build_bazel_rules_apple"
+if [ -f "$ra/tools/codesigningtool/BUILD" ]; then
+  if grep -q "@rules_python//python:py_binary.bzl" "$ra/tools/codesigningtool/BUILD"; then
+    echo "rules_apple: rules_apple_rules_python_py_rules.patch is applied"
+  else
+    echo "rules_apple: tools use Bazel's built-in py_binary (rules_apple_rules_python_py_rules.patch NOT applied)"
+  fi
+else
+  echo "rules_apple: not fetched by this build"
 fi
 
 rc="$ext/rules_cc"
