@@ -506,7 +506,7 @@ void main() {
       expect(outputs, hasLength(cm.outputCount));
       for (var i = 0; i < outputs.length; i++) {
         final t = cm.outputTensorTypes[i];
-        expect(outputs[i].runtimeType, ramp(t).runtimeType, reason: '$t');
+        expect(_listKind(outputs[i]), _listKind(ramp(t)), reason: '$t');
         expect(
           outputs[i],
           t == TensorType.boolean ? [0, 1, 0, 1] : [1, 3, 5, 7],
@@ -1093,3 +1093,20 @@ void main() {
     });
   });
 }
+
+/// The typed list interface [d] implements. Compared instead of
+/// `runtimeType`, which is a private view class (such as `_Int32ArrayView`)
+/// when the list is a view on a larger buffer.
+String _listKind(TypedData d) => switch (d) {
+  Int8List() => 'Int8List',
+  Uint8List() => 'Uint8List',
+  Int16List() => 'Int16List',
+  Uint16List() => 'Uint16List',
+  Int32List() => 'Int32List',
+  Uint32List() => 'Uint32List',
+  Int64List() => 'Int64List',
+  Uint64List() => 'Uint64List',
+  Float32List() => 'Float32List',
+  Float64List() => 'Float64List',
+  _ => d.runtimeType.toString(),
+};

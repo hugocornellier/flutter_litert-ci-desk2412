@@ -326,12 +326,9 @@ void main() {
         for (var i = 0; i < cm.outputCount; i++) {
           final type = cm.outputTensorTypes[i];
           expect(
-            outputs[i],
-            isA<TypedData>().having(
-              (d) => d.runtimeType,
-              'runtimeType',
-              _typedRamp(type).runtimeType,
-            ),
+            _listKind(outputs[i]),
+            _listKind(_typedRamp(type)),
+            reason: '$type',
           );
           expect(outputs[i], _typedExpected(type), reason: '$type');
         }
@@ -523,6 +520,23 @@ TypedData _typedRamp(TensorType type) => switch (type) {
   TensorType.float32 => Float32List.fromList([0, 1, 2, 3]),
   TensorType.float64 => Float64List.fromList([0, 1, 2, 3]),
   _ => throw ArgumentError.value(type, 'type'),
+};
+
+/// The typed list interface [d] implements. Compared instead of
+/// `runtimeType`, which is a private view class (such as `_Int32ArrayView`)
+/// when the list is a view on a larger buffer.
+String _listKind(TypedData d) => switch (d) {
+  Int8List() => 'Int8List',
+  Uint8List() => 'Uint8List',
+  Int16List() => 'Int16List',
+  Uint16List() => 'Uint16List',
+  Int32List() => 'Int32List',
+  Uint32List() => 'Uint32List',
+  Int64List() => 'Int64List',
+  Uint64List() => 'Uint64List',
+  Float32List() => 'Float32List',
+  Float64List() => 'Float64List',
+  _ => d.runtimeType.toString(),
 };
 
 /// What the model returns for [_typedRamp]: `[1, 3, 5, 7]`, `!x` for bool.
