@@ -104,7 +104,9 @@ jobs:
         run: |
           cd ~/tf-src
           git apply --verbose "$GITHUB_WORKSPACE/patches/coreml_mean_padding.patch"
-          git apply --unidiff-zero --verbose \
+          # Full-context patch: a zero-context one landed hunks in the
+          # wrong methods at v2.22.0 and still applied "cleanly".
+          git apply --verbose \
             "$GITHUB_WORKSPACE/patches/litert_coreml_npu_ios.patch"
 
           echo "=== verify the hunk landed ==="

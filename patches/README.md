@@ -18,6 +18,15 @@ zero-node Core ML result rather than silently returning CPU-only inference.
 It is deliberately separate from `coreml_mean_padding.patch`; the iOS build
 workflow applies both patches to TensorFlow v2.22.0.
 
+Rebased for v2.22.0 with full diff context. The old zero-context form
+(`git apply --unidiff-zero`) still "applied cleanly" at v2.22.0, but the
+upstream file moved: the `build:useCpuAndNeuralEngine:` overload landed inside
+`saveModel:` and the two `FlutterTfLiteCoreMl*` functions landed under the
+`#error` branch of `IsNeuralEngineAvailable()`, so the iOS device build failed
+to compile. The changed lines are identical to the v2.21.0 patch; only their
+positions moved (the NPU entry points now follow the anonymous namespace that
+holds `IsNeuralEngineAvailable()`, as before).
+
 The matching workflow is `build-coreml-ios.yml`. It builds an arm64 device
 slice and a universal arm64+x86_64 simulator slice, then verifies the new NPU
 symbols before assembling `TensorFlowLiteCCoreML.xcframework`. Simulator tests
