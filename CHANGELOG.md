@@ -34,8 +34,7 @@
   Qualcomm NPU runtime must now be built from `litert-npu-runtime-qualcomm`
   2.4.1 and QAIRT 2.52.0.261104, the version LiteRT 2.4.1 pins; one prepared
   for 2.3.2 must be rebuilt. `play-services-litert` stays at 17.0.0.
-* iOS and macOS `CompiledModel`: LiteRT 2.3.2 to 2.4.1. The `Interpreter`
-  on iOS and macOS stays on TensorFlow Lite 2.21.0.
+* iOS and macOS `CompiledModel`: LiteRT 2.3.2 to 2.4.1.
   * iOS: the runtime and Metal accelerator are Google's published 2.4.1
     builds (`storage.googleapis.com/litert/binaries/2.4.1/`), wrapped into
     xcframeworks and pinned by sha256. CocoaPods and Swift Package Manager
@@ -45,15 +44,37 @@
   * The Core ML NPU accelerator on both platforms finds LiteRT 2.4's CPU
     fallback under its new name (`LiteRtStaticLinkedAcceleratorXnnpackDef`),
     and the macOS Core ML delegate is rebuilt from the LiteRT v2.4.1 source.
+* iOS and macOS `Interpreter`: TensorFlow Lite 2.21.0 to 2.22.0, built from
+  the TensorFlow v2.22.0 tag the same way as 2.21.0, with
+  `patches/pthreadpool_apple_spin.patch` (the 4.1.1 XNNPACK speed fix: the
+  pthreadpool TensorFlow 2.22.0 pins still has no GCD backend on Apple).
+  `Interpreter.version` now reports `2.22.0` on these platforms.
+  * iOS: `TensorFlowLiteC`, `TensorFlowLiteCMetal` and
+    `TensorFlowLiteCCoreML` (with the Core ML NPU entry points) come from
+    one build and one release, `tflite-ios-v2.22.0-xnn1`, for both
+    CocoaPods and SwiftPM; SwiftPM's Core ML framework no longer comes from
+    `coreml-ios-v1.2.0`. TensorFlow 2.22.0 raised the frameworks' minimum
+    iOS from 12.0 to 15.0, which is already the plugin's minimum.
+  * macOS: `libtensorflowlite_c-mac.dylib` (arm64 and x86_64, same minimum
+    macOS as before), `libtensorflowlite_gpu-mac.dylib` and
+    `libtensorflowlite_coreml-mac.dylib` are rebuilt from v2.22.0.
+  * The C API adds `TfLiteTensorDataFreeWithAllocator`,
+    `TfLiteTensorReallocWithAllocator` and
+    `TfLiteTensorResizeMaybeCopyWithAllocator` and removes nothing, so the
+    plugin's bindings do not change.
+  * `patches/litert_coreml_npu_ios.patch` is regenerated with full context
+    for v2.22.0: applied with zero context, its hunks landed in the wrong
+    methods and still applied cleanly.
 * The web runtimes are unchanged.
 * macOS: the prebuilt helper library `libtflite_custom_ops.dylib` (arm64 and
   x86_64) is rebuilt from `src/`. It now contains the error reporter and the
   `Convolution2DTransposeBias` checks from #41, which the previous build
   predated, and no longer links `libtensorflowlite_c-mac.dylib`, whose
   symbols it never used.
-* `flutter_litert_flex` 2.1.0 (Flex built from TensorFlow 2.21.0) passes its
-  Linux and Windows tests against the 2.22.0 C library unchanged, so it
-  needs no new release.
+* `flutter_litert_flex` 2.1.0 (Flex built from TensorFlow 2.21.0) works
+  unchanged with the 2.22.0 libraries: its tests pass on Linux, Windows,
+  macOS and the iOS simulator (inference, training, signatures, several
+  delegates), so it needs no new release.
 
 ### CompiledModel
 

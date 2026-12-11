@@ -923,7 +923,7 @@ await isolateInterpreter.run(input, output);
 To check which TFLite runtime version is loaded:
 
 ```dart
-print('TFLite version: ${Interpreter.version}'); // e.g. "2.21.0"
+print('TFLite version: ${Interpreter.version}'); // e.g. "2.22.0"
 ```
 
 ### Delegates
@@ -1996,8 +1996,8 @@ flutter_litert bundles one native runtime per API on most platforms. The classic
 | Platform | Interpreter runtime | CompiledModel runtime |
 |----------|---------------------|-----------------------|
 | Android | LiteRT 2.4.1 (CPU / XNNPACK) | LiteRT 2.4.1, the same library (CPU / OpenCL/GL GPU / app-provided NPU) |
-| iOS | TensorFlow Lite 2.21.0 | LiteRT 2.4.1 (CPU / Metal GPU / Core ML NPU) |
-| macOS | TensorFlow Lite 2.21.0 | LiteRT 2.4.1 (CPU / Metal GPU / Core ML NPU) |
+| iOS | TensorFlow Lite 2.22.0 | LiteRT 2.4.1 (CPU / Metal GPU / Core ML NPU) |
+| macOS | TensorFlow Lite 2.22.0 | LiteRT 2.4.1 (CPU / Metal GPU / Core ML NPU) |
 | Windows | TensorFlow Lite 2.22.0 | LiteRT Next 2.4.1 |
 | Linux | TensorFlow Lite 2.22.0 | LiteRT Next 2.4.1 |
 | Web | LiteRT.js 2.6.0 / TFLite.js (WASM) | LiteRT.js 2.6.0 (WASM / WebGPU) |

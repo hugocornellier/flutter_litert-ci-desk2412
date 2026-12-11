@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_litert/flutter_litert.dart';
 
@@ -10,8 +8,7 @@ void main() {
     // "2.21.0" and "2.22.0"; the earlier bazel-built macOS arm64 slice (see
     // doc/macos_transpose_conv_gap.md) reported a build suffix,
     // "2.20.0-dev0+selfbuilt".
-    // Linux and Windows bundle the TF v2.22.0 C library, macOS the v2.21.0
-    // one.
-    expect(version, startsWith(Platform.isMacOS ? '2.21.0' : '2.22.0'));
+    // Every desktop platform bundles the TF v2.22.0 C library.
+    expect(version, startsWith('2.22.0'));
   });
 }
