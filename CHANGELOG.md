@@ -57,6 +57,61 @@
   * Use a different `GpuCompilationCache` key when either setting changes.
   * Like `gpuCache`, both are used only by the GPU attempt, and
     `copyWith(policy: ...)` keeps them.
+* **Every element type for input and output.** `runTyped` and
+  `runTypedAsync` take and return one typed list per tensor, mirroring
+  LiteRT's C++ `TensorBuffer::Write<T>` / `Read<T>` and Kotlin
+  `TensorBuffer.writeInt` / `readInt` and friends: `Int8List`, `Uint8List`
+  (uint8 and bool), `Int16List`, `Uint16List` (uint16, and the raw bits of
+  float16 and bfloat16), `Int32List`, `Uint32List`, `Int64List`,
+  `Uint64List`, `Float32List` and `Float64List`. `inputTensorTypes`,
+  `outputTensorTypes`, `inputShapes` and `outputShapes` report each
+  tensor's element type and dimensions. String, resource and variant tensors
+  throw `UnsupportedError`; a wrong list type or length throws
+  `ArgumentError`.
+  * Behaviour change: a model with non-float32 tensors now compiles instead
+    of throwing. `run`, `runAsync`, `writeInput` and `readOutput` stay
+    float32 only and throw `UnsupportedError` on such a model, pointing to
+    `runTyped`.
+  * Web: `runTypedAsync` supports the LiteRT.js 2.6.0 `DType`s int8,
+    uint8, int16, uint16, int32, bool, float32 and float64. int64 and
+    uint64 throw `UnsupportedError` because dart2js has no `Int64List`, and
+    float16 throws it because LiteRT.js holds it as a `Float16Array`.
+    `runTyped` (sync) throws `UnsupportedError` on the web.
+* **CPU options.** `CompiledModelConfig.cpuOptions` takes a `CpuOptions`
+  (`numThreads`, `xnnPackFlags`, `xnnPackWeightCachePath`, `kernelMode`
+  (`CpuKernelMode.delegate`, `reference` or `builtin`), `enableYnnpack`
+  and `hintFullyDelegatedToSingleDelegate`), sent as LiteRT 2.4.1's
+  `cpu_options` (`LrtCpuOptions`). Unset fields keep LiteRT's defaults. On
+  the web only `numThreads` applies (LiteRT.js `cpuOptions.numThreads`);
+  the other fields throw `UnsupportedError`.
+* **More GPU options.** `CompiledModelConfig.gpuOptions` takes a
+  `GpuOptions` with the rest of LiteRT 2.4.1's `LrtGpuOptions`: constant
+  tensor sharing, infinite float capping, benchmark mode, external tensors
+  and their patterns, `priority` (`GpuPriority`), `waitType`
+  (`GpuWaitType`), the Metal argument buffer and residency set flags,
+  preferred device substring, upload and compile thread counts, weight
+  conversion, shader optimization, buffer storage tensor patterns, IR
+  model, fast tuning, op profiling and the delegate partition debug
+  settings. Unset fields keep LiteRT's defaults. The web throws
+  `UnsupportedError` for non-empty `GpuOptions` when the policy uses the
+  GPU, because LiteRT.js takes no such options.
+* **LiteRT 2.4.1 runtime information.**
+  * `lastInferenceDurationNanoseconds` (`LiteRtGetCompiledModelLastInferenceDuration`):
+    the last run's duration, or -1 before the first run.
+  * `isNonCpuFullyAccelerated` (`LiteRtCompiledModelIsNonCpuFullyAccelerated`).
+  * `delegationMetrics` (`LiteRtCompiledModelGetDelegationMetrics` and its
+    getters): total node count and, per accelerator, its name, hardware
+    type, delegated node count and partition count.
+  * `registerInputBuffer`, `registerOutputBuffer`, `unregisterInputBuffer`
+    and `unregisterOutputBuffer` (`LiteRtCompiledModelRegisterTensorBuffer`
+    / `UnregisterTensorBuffer`): only NPU accelerators act on them; others
+    ignore them.
+  * `CompiledModel.runtimeAbiVersion` (`LiteRtGetRuntimeAbiVersion`).
+  * These are looked up lazily: a runtime older than LiteRT 2.4.1 throws
+    `UnsupportedError` when they are called. On the web the duration,
+    metrics and ABI version throw `UnsupportedError`, registration is
+    checked and otherwise ignored, and `isNonCpuFullyAccelerated` is true
+    only for a fully delegated WebGPU model.
 * **LiteRT 2.4.1 status name.** `describeLiteRtStatus(11)` now reads
   `11 (kLiteRtStatusErrorFailedPrecondition)`, the status LiteRT 2.4.1 added
   to `litert/c/litert_common.h`, instead of an unknown code.
