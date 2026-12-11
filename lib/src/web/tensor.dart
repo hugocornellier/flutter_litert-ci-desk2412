@@ -122,12 +122,20 @@ int _computeByteSize(TensorType type, List<int> shape) {
     case TensorType.int64:
       return numElements * 8;
     case TensorType.float16:
+    case TensorType.bfloat16:
     case TensorType.int16:
     case TensorType.uint16:
       return numElements * 2;
     case TensorType.int8:
     case TensorType.uint8:
+    case TensorType.float8e4m3fn:
+    case TensorType.float8e5m2:
       return numElements;
+    case TensorType.int4:
+    case TensorType.uint4:
+      return (numElements + 1) ~/ 2;
+    case TensorType.int2:
+      return (numElements + 3) ~/ 4;
     default:
       return numElements * 4;
   }
