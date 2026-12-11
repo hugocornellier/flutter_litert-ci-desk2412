@@ -83,8 +83,7 @@ class Tensor {
   /// [shape].
   ///
   /// Throws an [UnsupportedError] when the loaded runtime does not export
-  /// `TfLiteTensorGetDimsSignature`: the Google Play services runtime and the
-  /// TensorFlow Lite 2.22.0 Windows DLL do not.
+  /// `TfLiteTensorGetDimsSignature`, as with the Google Play services runtime.
   List<int> get shapeSignature {
     final getDimsSignature = _getDimsSignature;
     if (getDimsSignature == null) {

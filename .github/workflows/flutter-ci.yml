@@ -354,13 +354,27 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Windows has no committed classic TFLite library for host tests, so
-      # only the CompiledModel suite runs here, loading the bundled
-      # windows/libLiteRt.dll via the loader's package-path fallback. This
-      # job also guards the LiteRtLayout ABI on an MSVC build (68/72-byte
-      # struct sizes since LiteRT 2.3.0).
+      # Loads the bundled windows/libLiteRt.dll via the loader's package-path
+      # fallback. This job also guards the LiteRtLayout ABI on an MSVC build
+      # (68/72-byte struct sizes since LiteRT 2.3.0).
       - name: Run CompiledModel smoke tests
         run: flutter test test/compiled_model_smoke_test.dart
+
+      # Interpreter C API tests against the committed
+      # windows/libtensorflowlite_c-win.dll, which host tests load via the
+      # same package-path fallback. They include the functions the MSVC build
+      # exports only because build-tflite-c-windows.yml adds the export
+      # markers TensorFlow leaves out (TfLiteSignatureRunnerCancel,
+      # TfLiteTensorGetDimsSignature).
+      - name: Run Interpreter C API tests
+        run: >
+          flutter test
+          test/native/interpreter_cancellation_test.dart
+          test/native/interpreter_api_parity_test.dart
+          test/native/interpreter_info_test.dart
+          test/native/xnnpack_weights_cache_test.dart
+          test/native/interpreter_error_reporter_test.dart
+          test/native/interpreter_custom_allocation_test.dart
 
       # The camera-frame family is pure Dart (no native library, no dart:io),
       # so unlike the rest of test/ it can run on Windows. These cover the

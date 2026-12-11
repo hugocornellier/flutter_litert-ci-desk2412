@@ -119,6 +119,12 @@
       "cwd": ".",
       "files": [
         "test/compiled_model_smoke_test.dart",
+        "test/native/interpreter_cancellation_test.dart",
+        "test/native/interpreter_api_parity_test.dart",
+        "test/native/interpreter_info_test.dart",
+        "test/native/xnnpack_weights_cache_test.dart",
+        "test/native/interpreter_error_reporter_test.dart",
+        "test/native/interpreter_custom_allocation_test.dart",
         "test/util/camera_frame_prepare_test.dart",
         "test/util/camera_frame_test.dart",
         "test/util/camera_frame_rpc_test.dart",
