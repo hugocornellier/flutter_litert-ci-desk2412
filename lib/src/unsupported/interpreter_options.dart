@@ -36,6 +36,17 @@ class InterpreterOptions {
     'InterpreterOptions.cancellable is not supported on this platform',
   );
 
+  /// The callback that receives interpreter error messages.
+  void Function(String message)? get errorReporter => throw UnsupportedError(
+    'InterpreterOptions.errorReporter is not supported on this platform',
+  );
+
+  /// Sets a custom error reporter for interpreters created from these options.
+  set errorReporter(void Function(String message)? reporter) =>
+      throw UnsupportedError(
+        'InterpreterOptions.errorReporter is not supported on this platform',
+      );
+
   /// Adds delegate to Interpreter Options
   void addDelegate(Delegate delegate) => throw UnsupportedError(
     'InterpreterOptions.addDelegate is not supported on this platform',

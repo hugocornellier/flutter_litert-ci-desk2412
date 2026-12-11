@@ -21,6 +21,11 @@ class Interpreter {
     'Interpreter.schemaVersion is not supported on this platform',
   );
 
+  /// The version of the TensorFlow Lite Extension APIs.
+  static String get extensionApisVersion => throw UnsupportedError(
+    'Interpreter.extensionApisVersion is not supported on this platform',
+  );
+
   int get lastInferenceDurationMicroseconds => throw UnsupportedError(
     'Interpreter.lastInferenceDurationMicroseconds is not supported on this platform',
   );
@@ -203,4 +208,13 @@ class Interpreter {
       throw UnsupportedError(
         'Interpreter.getSignatureRunner is not supported on this platform',
       );
+
+  /// Runs model inference on the signature identified by [signatureKey].
+  void runSignature(
+    Map<String, Object> inputs,
+    Map<String, Object> outputs, [
+    String? signatureKey,
+  ]) => throw UnsupportedError(
+    'Interpreter.runSignature is not supported on this platform',
+  );
 }

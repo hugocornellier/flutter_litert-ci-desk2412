@@ -26,6 +26,7 @@ import '../bindings/tensorflow_lite_bindings_generated.dart';
 import '../ffi/helper.dart';
 import '../util/flutter_asset_utils_stub.dart'
     if (dart.library.ui) '../util/flutter_asset_utils.dart';
+import 'error_reporter.dart';
 import 'interpreter_options.dart';
 import 'model.dart';
 import 'signature_runner.dart';
@@ -56,8 +57,35 @@ class Interpreter {
   /// the current version of the TF Lite Runtime."
   static int get schemaVersion => tfliteBinding.TfLiteSchemaVersion();
 
+  /// The version of the TensorFlow Lite Extension APIs (the APIs for custom
+  /// ops and delegates) that the loaded runtime supports, for example
+  /// `"2.22.0"`.
+  ///
+  /// Mirrors `TfLiteExtensionApisVersion` in the TensorFlow Lite C API
+  /// (`c_api.h`, TF v2.22.0): "the version number of the TF Lite Extension
+  /// APIs supported by the (potentially dynamically loaded) TF Lite Runtime
+  /// library. The TF Lite "Extension APIs" are the APIs for extending TF Lite
+  /// with custom ops and delegates." It uses semantic versioning, like
+  /// [version].
+  ///
+  /// Throws an [UnsupportedError] when the runtime does not export
+  /// `TfLiteExtensionApisVersion`, as with the Google Play services runtime.
+  static String get extensionApisVersion {
+    if (!tfliteProvidesSymbol('TfLiteExtensionApisVersion')) {
+      throw tfliteSymbolUnsupported(
+        'TfLiteExtensionApisVersion',
+        'Interpreter.extensionApisVersion',
+      );
+    }
+    return tfliteBinding.TfLiteExtensionApisVersion()
+        .cast<Utf8>()
+        .toDartString();
+  }
+
   List<Tensor>? _inputTensors;
   List<Tensor>? _outputTensors;
+
+  ErrorReporterHandle? _errorReporter;
 
   int? _inputTensorsCount;
   int? _outputTensorsCount;
@@ -129,8 +157,15 @@ class Interpreter {
     // Transfer buffer ownership: the interpreter references model weight data
     // directly via zero-copy, so the buffer must stay alive until the
     // interpreter is destroyed.
+    // The interpreter keeps calling the options' error reporter after the
+    // options are deleted, so it holds its own reference to the listener.
+    final errorReporter = options == null
+        ? null
+        : interpreterOptionsErrorReporter[options];
+    errorReporter?.retain();
     return Interpreter._(interpreter, hasActiveDelegate: hasActiveDelegate)
-      .._modelBuffer = model.detachBuffer();
+      .._modelBuffer = model.detachBuffer()
+      .._errorReporter = errorReporter;
   }
 
   /// Creates [Interpreter] from a model file
@@ -248,11 +283,19 @@ class Interpreter {
   /// Destroys the interpreter instance.
   void close() {
     checkState(!_deleted, message: 'Interpreter already deleted.');
+    // The C API requires signature runners to be deleted before the
+    // interpreter they came from.
+    for (final runner in _runSignatureRunners.values) {
+      if (!runner.isClosed) runner.close();
+    }
+    _runSignatureRunners.clear();
     tfliteBinding.TfLiteInterpreterDelete(_interpreter);
     if (_modelBuffer != null) {
       calloc.free(_modelBuffer!);
       _modelBuffer = null;
     }
+    _errorReporter?.release();
+    _errorReporter = null;
     _deleted = true;
   }
 
@@ -589,6 +632,62 @@ class Interpreter {
   /// `['train', 'infer', 'get_weights', 'set_weights']`.
   List<String> get signatureKeys =>
       List.generate(signatureCount, getSignatureKey, growable: false);
+
+  // Runners that runSignature keeps per key, as the Java Interpreter does; the
+  // null key (the default signature) is stored under null.
+  final Map<String?, SignatureRunner> _runSignatureRunners = {};
+
+  /// Runs model inference on the signature identified by [signatureKey].
+  ///
+  /// Mirrors `runSignature(inputs, outputs, signatureKey)` in the official
+  /// Java `InterpreterApi`
+  /// (TF v2.22.0): [inputs] maps each input name in the signature to an input
+  /// object, and [outputs] maps output names to the objects to fill. "This
+  /// may be empty if the caller wishes to query the Tensor data directly after
+  /// inference." Inputs and outputs take the same objects as [run]; an input
+  /// whose shape differs from its tensor's resizes that tensor first.
+  ///
+  /// When [signatureKey] is null this runs the default signature, which is
+  /// what Java's two-argument `runSignature(inputs, outputs)` does. The C API
+  /// (`TfLiteInterpreterGetSignatureRunner` with a null key) then picks the
+  /// signature on the primary subgraph, or, for a model with no signatures, a
+  /// placeholder signature over the model's inputs and outputs.
+  ///
+  /// The runner for each key is created once and reused, and [close] deletes
+  /// it. Use [getSignatureRunner] when you need the runner itself.
+  ///
+  /// Throws an [ArgumentError] if [inputs] is empty ("Input error: Inputs
+  /// should not be null or empty.", as in Java), if the signature or a tensor
+  /// name is not found, and a [StateError] if inference fails.
+  void runSignature(
+    Map<String, Object> inputs,
+    Map<String, Object> outputs, [
+    String? signatureKey,
+  ]) {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    checkArgument(
+      inputs.isNotEmpty,
+      message: 'Input error: Inputs should not be null or empty.',
+    );
+    final runner = _runSignatureRunners[signatureKey] ??= signatureKey == null
+        ? _defaultSignatureRunner()
+        : getSignatureRunner(signatureKey);
+    runner.run(inputs, outputs);
+  }
+
+  SignatureRunner _defaultSignatureRunner() {
+    final runner = tfliteBinding.TfLiteInterpreterGetSignatureRunner(
+      _interpreter,
+      nullptr,
+    );
+    checkArgument(
+      isNotNull(runner),
+      message:
+          'The model has no default signature. '
+          'Available signatures: ${signatureKeys.join(', ')}',
+    );
+    return SignatureRunner(runner);
+  }
 
   /// Returns a [SignatureRunner] for the signature identified by [signatureKey].
   ///

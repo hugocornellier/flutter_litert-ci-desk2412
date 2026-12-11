@@ -1,7 +1,14 @@
+import 'package:flutter_litert/src/delegates/xnnpack_delegate_flags.dart';
+import 'package:flutter_litert/src/delegates/xnnpack_delegate_unsupported.dart'
+    as unsupported_xnnpack;
+import 'package:flutter_litert/src/delegates/xnnpack_delegate_web.dart'
+    as web_xnnpack;
+import 'package:flutter_litert/src/tensor_type.dart';
 import 'package:flutter_litert/src/unsupported/interpreter.dart' as unsupported;
 import 'package:flutter_litert/src/unsupported/interpreter_options.dart'
     as unsupported_options;
 import 'package:flutter_litert/src/web/interpreter_options.dart' as web;
+import 'package:flutter_litert/src/web/tensor.dart' as web_tensor;
 import 'package:flutter_test/flutter_test.dart';
 
 /// The web and unsupported-platform stubs must expose the same members as the
@@ -25,12 +32,87 @@ void main() {
       expect(copy.cancellable, isTrue);
       expect(copy.threads, 2);
     });
+
+    test('records errorReporter, which TFLite.js never calls', () {
+      void reporter(String message) {}
+      final options = web.InterpreterOptions();
+      expect(options.errorReporter, isNull);
+      options.errorReporter = reporter;
+      expect(options.errorReporter, same(reporter));
+      expect(options.copyWithoutDelegates().errorReporter, same(reporter));
+      options.errorReporter = null;
+      expect(options.errorReporter, isNull);
+    });
+  });
+
+  group('web Tensor', () {
+    test('shapeSignature throws UnsupportedError', () {
+      final tensor = web_tensor.Tensor.fromMetadata(
+        name: 'input',
+        type: TensorType.float32,
+        shape: [1, 4],
+      );
+      expect(() => tensor.shapeSignature, throwsUnsupportedError);
+    });
+  });
+
+  group('web XNNPack', () {
+    test('the delegate echoes its flags, defaulting to qs8 | qu8', () {
+      expect(
+        web_xnnpack.XNNPackDelegate().flags,
+        XNNPackDelegateFlags.qs8 | XNNPackDelegateFlags.qu8,
+      );
+      expect(
+        web_xnnpack.XNNPackDelegate(
+          options: web_xnnpack.XNNPackDelegateOptions(
+            flags: XNNPackDelegateFlags.forceFp16,
+          ),
+        ).flags,
+        XNNPackDelegateFlags.forceFp16,
+      );
+    });
+
+    test('has no in-memory weight cache or weights cache', () {
+      expect(
+        web_xnnpack.XNNPackDelegate.canUseInMemoryWeightCacheProvider,
+        isFalse,
+      );
+      expect(
+        () => web_xnnpack.XNNPackDelegate.inMemoryFilePath,
+        throwsUnsupportedError,
+      );
+      expect(web_xnnpack.XNNPackWeightsCache.new, throwsUnsupportedError);
+    });
   });
 
   group('unsupported platform', () {
     test('Interpreter.schemaVersion throws UnsupportedError', () {
       expect(
         () => unsupported.Interpreter.schemaVersion,
+        throwsUnsupportedError,
+      );
+    });
+
+    test('Interpreter.extensionApisVersion throws UnsupportedError', () {
+      expect(
+        () => unsupported.Interpreter.extensionApisVersion,
+        throwsUnsupportedError,
+      );
+    });
+
+    test('XNNPack statics and weights cache throw UnsupportedError', () {
+      expect(
+        () => unsupported_xnnpack.XNNPackDelegate.inMemoryFilePath,
+        throwsUnsupportedError,
+      );
+      expect(
+        () => unsupported_xnnpack
+            .XNNPackDelegate
+            .canUseInMemoryWeightCacheProvider,
+        throwsUnsupportedError,
+      );
+      expect(
+        unsupported_xnnpack.XNNPackWeightsCache.new,
         throwsUnsupportedError,
       );
     });

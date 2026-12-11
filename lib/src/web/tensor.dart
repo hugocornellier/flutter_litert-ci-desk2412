@@ -46,6 +46,16 @@ class Tensor {
   /// Dimensions of the tensor.
   List<int> get shape => _shape;
 
+  /// Not available on web: throws an [UnsupportedError].
+  ///
+  /// The native API mirrors `TfLiteTensorGetDimsSignature`. Neither TFLite.js
+  /// nor LiteRT.js 2.6.0 exposes a tensor's shape signature (LiteRT.js
+  /// `TensorDetails` has only `shape`), so there is nothing to report.
+  List<int> get shapeSignature => throw UnsupportedError(
+    'Tensor.shapeSignature is not supported on web: the JS runtimes do not '
+    'expose TfLiteTensorGetDimsSignature.',
+  );
+
   /// Underlying data buffer as bytes.
   Uint8List get data => _data.asUnmodifiableView();
 

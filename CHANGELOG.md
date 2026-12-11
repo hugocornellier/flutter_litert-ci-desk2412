@@ -93,6 +93,51 @@
   those of TensorFlow 2.22.0, adding `kTfLiteMultiAxisQuantization` and the
   XNNPACK flag `TFLITE_XNNPACK_DELEGATE_FLAG_DISABLE_DYNAMICALLY_QUANTIZED_OPS`
   (`0x800`), which can be passed in `XNNPackDelegateOptions(flags:)`.
+* **Error reporter.** `InterpreterOptions.errorReporter` takes a
+  `void Function(String message)` and installs it with
+  `TfLiteInterpreterOptionsSetErrorReporter` ("Sets a custom error reporter
+  for interpreter execution", `c_api.h`). The runtime's printf-style message
+  is formatted natively and delivered asynchronously, in order, to the
+  isolate that set the reporter, also when the interpreter runs in another
+  isolate. Interpreters keep their reporter after the options are deleted,
+  `copyWithoutDelegates()` copies it, and setting `null` restores the
+  default reporter. Errors raised while the model loads still go to the
+  default reporter.
+  * It needs flutter_litert's native helper library, which every app
+    bundles; otherwise the setter throws `UnsupportedError`. The prebuilt
+    macOS helper library must be rebuilt to contain it.
+  * On the web the reporter is recorded but never called: TFLite.js has no
+    error reporter hook.
+* **`Tensor.shapeSignature`**, mirroring `TfLiteTensorGetDimsSignature`
+  (Java's `Tensor.shapeSignature()`): the shape with `-1` for unknown
+  dimensions, or `shape` when the model stores no signature. It throws
+  `UnsupportedError` on runtimes that do not export it (Google Play services,
+  the current Windows library) and on the web.
+* **`Interpreter.extensionApisVersion`**, mirroring
+  `TfLiteExtensionApisVersion()`. It throws `UnsupportedError` on runtimes
+  that lack it (Google Play services) and on the web.
+* **`Interpreter.runSignature(inputs, outputs, [signatureKey])`**, the
+  official Java `Interpreter.runSignature`: resizes and fills the named
+  inputs, invokes, and copies the named outputs. Without a key it uses the
+  model's first signature, as `TfLiteInterpreterGetSignatureRunner(NULL)`
+  does. Runners are kept per key until `close()`. It throws
+  `UnsupportedError` on the web, where TFLite.js has no signatures.
+* **XNNPACK flags and weights cache.**
+  * `XNNPackDelegateFlags` names every `TFLITE_XNNPACK_DELEGATE_FLAG_*`
+    value of TensorFlow 2.22.0, including `disableDynamicallyQuantizedOps`
+    (`0x800`), for `XNNPackDelegateOptions(flags:)`.
+  * `XNNPackDelegate.flags` mirrors `TfLiteXNNPackDelegateGetFlags`.
+  * `XNNPackDelegate.canUseInMemoryWeightCacheProvider` and
+    `inMemoryFilePath` mirror `TfLiteXNNPackDelegateCanUseInMemoryWeightCacheProvider`
+    and `TfLiteXNNPackDelegateInMemoryFilePath`.
+  * `XNNPackWeightsCache` mirrors the `TfLiteXNNPackDelegateWeightsCache*`
+    functions (`Create`, `CreateWithSize`, `FinalizeSoft`, `FinalizeHard`,
+    `Delete`): one cache shared by several delegates through
+    `XNNPackDelegateOptions(weightsCache:)`, finalized after the first
+    interpreter is built.
+  * On the web the delegate is a no-op that echoes its flags, and the weights
+    cache and `inMemoryFilePath` throw `UnsupportedError`. The Google Play
+    services runtime has no XNNPACK C API.
 
 ## 4.3.0
 

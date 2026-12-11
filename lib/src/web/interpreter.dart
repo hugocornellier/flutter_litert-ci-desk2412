@@ -34,6 +34,13 @@ class Interpreter {
     'TFLite.js does not expose TfLiteSchemaVersion.',
   );
 
+  /// Not supported on web: TFLite.js and LiteRT.js do not expose the
+  /// Extension APIs version. See the native `Interpreter.extensionApisVersion`.
+  static String get extensionApisVersion => throw UnsupportedError(
+    'Interpreter.extensionApisVersion is not supported on web. '
+    'The JS runtimes do not expose TfLiteExtensionApisVersion.',
+  );
+
   List<Tensor>? _inputTensors;
   List<Tensor>? _outputTensors;
 
@@ -406,4 +413,15 @@ class Interpreter {
         'Interpreter.getSignatureRunner is not supported on web. '
         'On-device training requires a native platform.',
       );
+
+  /// Not supported on web: the TFLite.js interpreter has no signature API.
+  /// On web, LiteRT.js runs signatures through `CompiledModel`. See the native
+  /// `Interpreter.runSignature`.
+  void runSignature(
+    Map<String, Object> inputs,
+    Map<String, Object> outputs, [
+    String? signatureKey,
+  ]) => throw UnsupportedError(
+    'Interpreter.runSignature is not supported on web.',
+  );
 }
