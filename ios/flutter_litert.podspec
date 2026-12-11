@@ -64,12 +64,12 @@ runtimes, classic delegates, and the CompiledModel API.
                    `xcrun nm -gU '#{coreml_binary}' 2>/dev/null`
                      .include?('_FlutterTfLiteCoreMlNpuDelegateCreate')
 
-  # This release ships the TensorFlow v2.21.0 build of the three frameworks, so
+  # This release ships the TensorFlow v2.22.0 build of the three frameworks, so
   # a cached bundle from an older release must be replaced too, not only an
   # incomplete one. TensorFlowLiteC.framework carries no Info.plist; the Core ML
   # framework from the same archive records the TensorFlow version it was built
   # from.
-  tflite_version = '2.21.0'
+  tflite_version = '2.22.0'
   tflite_plist = File.join(framework_dir, 'TensorFlowLiteCCoreML.xcframework',
                            'ios-arm64', 'TensorFlowLiteCCoreML.framework', 'Info.plist')
   tflite_current = File.exist?(tflite_plist) &&
@@ -97,8 +97,8 @@ runtimes, classic delegates, and the CompiledModel API.
   unless File.exist?(marker) && coreml_has_npu && tflite_current
     puts '[flutter_litert] Downloading TensorFlow Lite iOS frameworks...'
     zip = File.join(framework_dir, '_tflite_ios.zip')
-    tflite_zip_sha256 = 'd664f859c2d343ac2bb6482b0ae921a817e02c2f4f5130ed91b83ea36790158e'
-    system("curl #{curl_options} 'https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.21.0-xnn1/ios-frameworks.zip' -o '#{zip}'")
+    tflite_zip_sha256 = '04faba0bf9def1ebb9c3a12e89fe66c2644a0c045e73eb992b2618b792f7b20e'
+    system("curl #{curl_options} 'https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.22.0-xnn1/ios-frameworks.zip' -o '#{zip}'")
     abort '[flutter_litert] ERROR: Failed to download TFLite iOS frameworks. Check your internet connection.' unless $?.success?
     verify_download.call(zip, tflite_zip_sha256, 'The TFLite iOS frameworks download')
     # Remove the old frameworks first so no file of an earlier release (or its
