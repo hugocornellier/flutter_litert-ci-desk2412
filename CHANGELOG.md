@@ -86,8 +86,9 @@
 * **`Interpreter.runSignature(inputs, outputs, [signatureKey])`**, the
   official Java `Interpreter.runSignature`: resizes and fills the named
   inputs, invokes, and copies the named outputs. Without a key it uses the
-  model's first signature, as `TfLiteInterpreterGetSignatureRunner(NULL)`
-  does. Runners are kept per key until `close()`. It throws
+  default signature, as `TfLiteInterpreterGetSignatureRunner(NULL)` does:
+  the signature on the primary subgraph, or a placeholder over the model's
+  inputs and outputs when it has no signatures. Runners are kept per key until `close()`. It throws
   `UnsupportedError` on the web, where TFLite.js has no signatures.
 * **XNNPACK flags and weights cache.**
   * `XNNPackDelegateFlags` names every `TFLITE_XNNPACK_DELEGATE_FLAG_*`
@@ -105,6 +106,25 @@
   * On the web the delegate is a no-op that echoes its flags, and the weights
     cache and `inMemoryFilePath` throw `UnsupportedError`. The Google Play
     services runtime has no XNNPACK C API.
+* **Custom tensor allocations.** `Interpreter.setCustomAllocationForTensor`
+  mirrors `TfLiteInterpreterSetCustomAllocationForTensor` in
+  `c_api_experimental.h` (marked experimental there): a tensor reads and
+  writes a `CustomAllocation` (the C `TfLiteCustomAllocation`) instead of the
+  interpreter's arena, for example to read an output in place.
+  * `CustomAllocation(bytes)` allocates zeroed memory aligned to 64 bytes
+    (`kDefaultTensorAlignment`); `CustomAllocation.fromPointer` wraps memory
+    the caller owns. The interpreter holds each allocation until `close()`,
+    and `free()` refuses to free one still in use.
+  * `CustomAllocationFlags.none` and `skipAlignCheck` mirror
+    `TfLiteCustomAllocationFlags`.
+  * Setting one marks the interpreter unallocated, as the C API requires
+    `TfLiteInterpreterAllocateTensors` afterwards; a buffer smaller than its
+    tensor makes `allocateTensors()` throw.
+  * `Interpreter.getInputTensorIndex` and `getOutputTensorIndex` mirror
+    `TfLiteInterpreterGetInputTensorIndex` and
+    `TfLiteInterpreterGetOutputTensorIndex`, with a range check the C
+    functions lack.
+  * All of these throw `UnsupportedError` on the web.
 
 ## 4.3.0
 

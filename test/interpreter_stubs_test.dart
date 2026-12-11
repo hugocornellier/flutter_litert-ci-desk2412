@@ -1,12 +1,16 @@
+import 'package:flutter_litert/src/custom_allocation_flags.dart';
 import 'package:flutter_litert/src/delegates/xnnpack_delegate_flags.dart';
 import 'package:flutter_litert/src/delegates/xnnpack_delegate_unsupported.dart'
     as unsupported_xnnpack;
 import 'package:flutter_litert/src/delegates/xnnpack_delegate_web.dart'
     as web_xnnpack;
 import 'package:flutter_litert/src/tensor_type.dart';
+import 'package:flutter_litert/src/unsupported/custom_allocation.dart'
+    as unsupported_alloc;
 import 'package:flutter_litert/src/unsupported/interpreter.dart' as unsupported;
 import 'package:flutter_litert/src/unsupported/interpreter_options.dart'
     as unsupported_options;
+import 'package:flutter_litert/src/web/custom_allocation.dart' as web_alloc;
 import 'package:flutter_litert/src/web/interpreter_options.dart' as web;
 import 'package:flutter_litert/src/web/tensor.dart' as web_tensor;
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +86,23 @@ void main() {
         throwsUnsupportedError,
       );
       expect(web_xnnpack.XNNPackWeightsCache.new, throwsUnsupportedError);
+    });
+  });
+
+  group('CustomAllocation stubs', () {
+    test('cannot be created on web or unsupported platforms', () {
+      expect(() => web_alloc.CustomAllocation(64), throwsUnsupportedError);
+      expect(
+        () => unsupported_alloc.CustomAllocation(64),
+        throwsUnsupportedError,
+      );
+      expect(web_alloc.CustomAllocation.defaultTensorAlignment, 64);
+      expect(unsupported_alloc.CustomAllocation.defaultTensorAlignment, 64);
+    });
+
+    test('flag values match TfLiteCustomAllocationFlags', () {
+      expect(CustomAllocationFlags.none, 0);
+      expect(CustomAllocationFlags.skipAlignCheck, 1);
     });
   });
 

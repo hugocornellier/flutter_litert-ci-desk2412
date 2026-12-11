@@ -15,6 +15,7 @@ export 'compiled_model/compiled_model.dart'
         Precision,
         TensorBufferMode;
 export 'compiled_model/compiled_model_selection.dart';
+export 'custom_allocation_flags.dart';
 export 'delegates/xnnpack_delegate_flags.dart';
 export 'isolate_interpreter_state.dart';
 export 'isolate_rpc_server.dart';
