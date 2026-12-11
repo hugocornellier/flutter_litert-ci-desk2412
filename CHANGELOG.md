@@ -34,8 +34,18 @@
   Qualcomm NPU runtime must now be built from `litert-npu-runtime-qualcomm`
   2.4.1 and QAIRT 2.52.0.261104, the version LiteRT 2.4.1 pins; one prepared
   for 2.3.2 must be rebuilt. `play-services-litert` stays at 17.0.0.
-* The iOS, macOS and web runtimes are unchanged. iOS and macOS stay on
-  TensorFlow Lite 2.21.0.
+* iOS and macOS `CompiledModel`: LiteRT 2.3.2 to 2.4.1. The `Interpreter`
+  on iOS and macOS stays on TensorFlow Lite 2.21.0.
+  * iOS: the runtime and Metal accelerator are Google's published 2.4.1
+    builds (`storage.googleapis.com/litert/binaries/2.4.1/`), wrapped into
+    xcframeworks and pinned by sha256. CocoaPods and Swift Package Manager
+    download them from the `litert-ios-v2.4.1` release.
+  * macOS: `libLiteRt.dylib` and `libLiteRtMetalAccelerator.dylib` come
+    unmodified from the `ai-edge-litert` 2.4.1 wheel.
+  * The Core ML NPU accelerator on both platforms finds LiteRT 2.4's CPU
+    fallback under its new name (`LiteRtStaticLinkedAcceleratorXnnpackDef`),
+    and the macOS Core ML delegate is rebuilt from the LiteRT v2.4.1 source.
+* The web runtimes are unchanged.
 * macOS: the prebuilt helper library `libtflite_custom_ops.dylib` (arm64 and
   x86_64) is rebuilt from `src/`. It now contains the error reporter and the
   `Convolution2DTransposeBias` checks from #41, which the previous build
@@ -187,8 +197,9 @@
   inputs, invokes, and copies the named outputs. Without a key it uses the
   default signature, as `TfLiteInterpreterGetSignatureRunner(NULL)` does:
   the signature on the primary subgraph, or a placeholder over the model's
-  inputs and outputs when it has no signatures. Runners are kept per key until `close()`. It throws
-  `UnsupportedError` on the web, where TFLite.js has no signatures.
+  inputs and outputs when it has no signatures. Runners are kept per key
+  until `close()`. It throws `UnsupportedError` on the web, where TFLite.js
+  has no signatures.
 * **XNNPACK flags and weights cache.**
   * `XNNPackDelegateFlags` names every `TFLITE_XNNPACK_DELEGATE_FLAG_*`
     value of TensorFlow 2.22.0, including `disableDynamicallyQuantizedOps`
