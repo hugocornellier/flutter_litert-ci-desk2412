@@ -25,6 +25,20 @@
   * Like `gpuCache`, both are used only by the GPU attempt, and
     `copyWith(policy: ...)` keeps them.
 
+### iOS and macOS: LiteRT 2.4.1
+
+* **`CompiledModel` on iOS and macOS runs on LiteRT 2.4.1** (was 2.3.2). The
+  classic `Interpreter` is unchanged.
+  * iOS: the runtime and Metal accelerator are Google's published 2.4.1
+    builds (`storage.googleapis.com/litert/binaries/2.4.1/`), wrapped into
+    xcframeworks and pinned by sha256. CocoaPods and Swift Package Manager
+    download them from the `litert-ios-v2.4.1` release.
+  * macOS: `libLiteRt.dylib` and `libLiteRtMetalAccelerator.dylib` come
+    unmodified from the `ai-edge-litert` 2.4.1 wheel.
+  * The Core ML NPU accelerator on both platforms finds LiteRT 2.4's CPU
+    fallback under its new name (`LiteRtStaticLinkedAcceleratorXnnpackDef`),
+    and the macOS Core ML delegate is rebuilt from the LiteRT v2.4.1 source.
+
 ## 4.3.0
 
 Adds an on-disk GPU kernel cache to `CompiledModel`. On the web, the default
