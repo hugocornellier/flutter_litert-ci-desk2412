@@ -156,6 +156,12 @@ jobs:
       # The Objective-C++ compiles (metal/common.mm, coreml_executor.mm) need
       # the apple_support patch above; without it wrapped_clang fails with
       # "Error: DEVELOPER_DIR not set". --cpu=darwin_arm64 as in 2.20.0.
+      # TF v2.22.0's .bazelrc sets rules_python's bootstrap_impl=script. Its
+      # stage1 launcher has an %interpreter_args% placeholder that Bazel 7's
+      # built-in py_binary, which rules_apple's codesigningtool uses, never
+      # fills in, so the SignBinary step of macos_dylib fails with "can't open
+      # file '.../%interpreter_args%'". system_python was rules_python's
+      # default up to TF v2.21.0; its launcher handles the unfilled placeholder.
       - name: Build CoreML dylib (arm64)
         run: |
           cd ~/tf-src
@@ -168,6 +174,7 @@ jobs:
             --local_ram_resources=HOST_RAM*0.7 \
             --jobs=4 \
             --override_repository=coremltools=/tmp/coremltools-local \
+            --@rules_python//python/config_settings:bootstrap_impl=system_python \
             //tensorflow/lite/delegates/coreml:tensorflow_lite_coreml_dylib
 
       - name: Show Bazel's Xcode configuration
