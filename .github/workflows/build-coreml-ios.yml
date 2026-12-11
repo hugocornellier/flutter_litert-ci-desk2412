@@ -35,8 +35,8 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 360
     env:
-      TF_VERSION: v2.21.0
-      EXPECTED_TF_VERSION: 2.21.0
+      TF_VERSION: v2.22.0
+      EXPECTED_TF_VERSION: 2.22.0
       BAZEL_VERSION: 7.7.0
       REF_ZIP_URL: https://github.com/google-ai-edge/flutter_litert/releases/download/coreml-ios-v1.2.0/TensorFlowLiteCCoreML-spm.xcframework.zip
 
@@ -149,7 +149,7 @@ jobs:
           # BUILD.apple -> BUILD for every path in APPLE_BAZEL_FILES, which includes
           # tensorflow/lite/ios/BUILD. Without it bazel reports
           # "no such package 'tensorflow/lite/ios': BUILD file not found", because
-          # v2.20.0 and v2.21.0 ship only BUILD.apple there.
+          # v2.20.0 to v2.22.0 ship only BUILD.apple there.
           PYTHON_BIN_PATH=$(which python3) \
           TF_NEED_CUDA=0 TF_NEED_ROCM=0 TF_NEED_TENSORRT=0 \
           TF_CONFIGURE_IOS=1 CC_OPT_FLAGS="-march=native" \
@@ -172,6 +172,11 @@ jobs:
           mkdir -p ~/cm-build/device
           unzip -o bazel-bin/tensorflow/lite/ios/TensorFlowLiteCCoreML_framework.zip \
             -d ~/cm-build/device/
+
+      # Proof in the log: whether the resolved rules_cc still needs the
+      # apple_support patch.
+      - name: Show the rules_cc the build used
+        run: sh scripts/show_tf_apple_deps.sh ~/tf-src
 
       - name: Clean Bazel cache before next build
         run: |
