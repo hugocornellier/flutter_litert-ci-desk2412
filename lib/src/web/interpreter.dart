@@ -27,6 +27,13 @@ class Interpreter {
   /// Returns the TFLite web runtime version string.
   static String get version => tflite_version.version;
 
+  /// Not supported on web: TFLite.js does not expose the model schema
+  /// version. See the native `Interpreter.schemaVersion`.
+  static int get schemaVersion => throw UnsupportedError(
+    'Interpreter.schemaVersion is not supported on web. '
+    'TFLite.js does not expose TfLiteSchemaVersion.',
+  );
+
   List<Tensor>? _inputTensors;
   List<Tensor>? _outputTensors;
 
@@ -113,6 +120,17 @@ class Interpreter {
 
   /// No-op on web (inference is done through run/runForMultipleInputs).
   void invoke() {}
+
+  /// Always returns false on web: TFLite.js runs each inference to
+  /// completion and has no cancellation API, so there is nothing to cancel.
+  /// Mirrors the native result when cancellation is not enabled.
+  bool cancel() => false;
+
+  /// The number of input tensors of the model.
+  int get inputTensorCount => getInputTensors().length;
+
+  /// The number of output tensors of the model.
+  int get outputTensorCount => _model.outputs.length;
 
   /// Run inference for single input and output.
   void run(Object input, Object output) {

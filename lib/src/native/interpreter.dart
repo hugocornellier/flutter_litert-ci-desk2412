@@ -47,6 +47,15 @@ class Interpreter {
   static String get version =>
       tfliteBinding.TfLiteVersion().cast<Utf8>().toDartString();
 
+  /// The major version of the `.tflite` model file schema the runtime
+  /// supports.
+  ///
+  /// Mirrors `TfLiteSchemaVersion` in the TensorFlow Lite C API (`c_api.h`)
+  /// and `TensorFlowLite.schemaVersion()` in the official Java API. "Model
+  /// files using schema versions different to this may not be supported by
+  /// the current version of the TF Lite Runtime."
+  static int get schemaVersion => tfliteBinding.TfLiteSchemaVersion();
+
   List<Tensor>? _inputTensors;
   List<Tensor>? _outputTensors;
 
@@ -265,6 +274,26 @@ class Interpreter {
     );
   }
 
+  /// Requests cancellation of the in-flight [invoke] (and of in-flight
+  /// invocations of every [SignatureRunner] built from this interpreter).
+  ///
+  /// Mirrors `TfLiteInterpreterCancel` in the TensorFlow Lite C API
+  /// (`c_api.h`): "This only cancels `TfLiteInterpreterInvoke` calls that
+  /// happen before calling this and it does not cancel subsequent
+  /// invocations." Non-blocking and thread safe, so it is meant to be called
+  /// from another thread or isolate (for example through [address]) while
+  /// [invoke] runs. A cancelled [invoke] throws a [StateError] reporting
+  /// `kTfLiteCancelled`.
+  ///
+  /// Returns false when cancellation was not enabled with
+  /// [InterpreterOptions.cancellable], since the C API then returns
+  /// `kTfLiteError`. The Java equivalent is `Interpreter.setCancelled(true)`.
+  bool cancel() {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    return tfliteBinding.TfLiteInterpreterCancel(_interpreter) ==
+        TfLiteStatus.kTfLiteOk;
+  }
+
   /// Run for single input and output
   void run(Object input, Object output) {
     final outputCount = _outputTensorsCount ??=
@@ -378,6 +407,26 @@ class Interpreter {
         tfliteBinding.TfLiteInterpreterGetInputTensor(_interpreter, i),
       ),
     );
+  }
+
+  /// The number of input tensors of the model.
+  ///
+  /// Mirrors `TfLiteInterpreterGetInputTensorCount` in the C API and
+  /// `Interpreter.getInputTensorCount()` in the official Java API.
+  int get inputTensorCount {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    return _inputTensorsCount ??=
+        tfliteBinding.TfLiteInterpreterGetInputTensorCount(_interpreter);
+  }
+
+  /// The number of output tensors of the model.
+  ///
+  /// Mirrors `TfLiteInterpreterGetOutputTensorCount` in the C API and
+  /// `Interpreter.getOutputTensorCount()` in the official Java API.
+  int get outputTensorCount {
+    checkState(!_deleted, message: 'Interpreter already deleted.');
+    return _outputTensorsCount ??=
+        tfliteBinding.TfLiteInterpreterGetOutputTensorCount(_interpreter);
   }
 
   /// Gets all output tensors associated with the model.

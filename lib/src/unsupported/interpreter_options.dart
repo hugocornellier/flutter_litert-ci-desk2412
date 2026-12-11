@@ -26,6 +26,16 @@ class InterpreterOptions {
     'InterpreterOptions.threads is not supported on this platform',
   );
 
+  /// Whether interpreters created from these options can be cancelled.
+  bool get cancellable => throw UnsupportedError(
+    'InterpreterOptions.cancellable is not supported on this platform',
+  );
+
+  /// Enables or disables cancellation of in-flight invocations.
+  set cancellable(bool value) => throw UnsupportedError(
+    'InterpreterOptions.cancellable is not supported on this platform',
+  );
+
   /// Adds delegate to Interpreter Options
   void addDelegate(Delegate delegate) => throw UnsupportedError(
     'InterpreterOptions.addDelegate is not supported on this platform',

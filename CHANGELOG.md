@@ -36,6 +36,25 @@
   `kTfLiteFloat8E4M3FN` and `kTfLiteFloat8E5M2` in `tflite_types.h`.
   `Tensor.type` reported such tensors as `TensorType.noType` before. `List`
   conversion is not offered for the new types: read and write them as bytes.
+* **Cancellation.** `InterpreterOptions.cancellable` turns on
+  `TfLiteInterpreterOptionsEnableCancellation`, the C API counterpart of
+  Java's `InterpreterApi.Options.setCancellable`. `Interpreter.cancel()`
+  calls `TfLiteInterpreterCancel` and returns whether it was accepted: false
+  unless `cancellable` was set. It only stops an invocation already running
+  in another isolate, such as one started through `IsolateInterpreter`: the
+  next invoke clears the request. `copyWithoutDelegates()` keeps
+  `cancellable`.
+  * `SignatureRunner.cancel()` likewise returns false unless `cancellable`
+    was set; its documentation now says so.
+  * On the web, `cancellable` is recorded but TFLite.js has no cancellation,
+    so `cancel()` returns false.
+* **`Interpreter.inputTensorCount` and `outputTensorCount`**, mirroring
+  `TfLiteInterpreterGetInputTensorCount` and
+  `TfLiteInterpreterGetOutputTensorCount` (Java's `getInputTensorCount()` and
+  `getOutputTensorCount()`), without building the tensor lists.
+* **`Interpreter.schemaVersion`**, mirroring `TfLiteSchemaVersion()` (Java's
+  `TensorFlowLite.schemaVersion()`): the TFLite flatbuffer schema version the
+  runtime supports, 3. It throws `UnsupportedError` on the web.
 * **TensorFlow Lite 2.22.0 headers.** The vendored `tflite_types.h`,
   `common.h` and `xnnpack_delegate.h` and their generated bindings are now
   those of TensorFlow 2.22.0, adding `kTfLiteMultiAxisQuantization` and the

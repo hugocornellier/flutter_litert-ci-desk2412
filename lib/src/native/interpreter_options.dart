@@ -21,6 +21,7 @@ import 'package:quiver/check.dart';
 import '../bindings/bindings.dart';
 import '../bindings/tensorflow_lite_bindings_generated.dart';
 import 'delegate.dart';
+import 'tflite_status.dart';
 import '../custom_ops/transpose_conv_bias.dart';
 
 final class _CustomOpConfiguration {
@@ -45,6 +46,7 @@ class InterpreterOptions {
   bool _deleted = false;
   bool _hasDelegate = false;
   bool _hasMediaPipeCustomOps = false;
+  bool _cancellable = false;
   int? _threads;
 
   Pointer<TfLiteInterpreterOptions> get base => _options;
@@ -80,6 +82,31 @@ class InterpreterOptions {
     checkState(!_deleted, message: 'InterpreterOptions already deleted.');
     _threads = threads;
     tfliteBinding.TfLiteInterpreterOptionsSetNumThreads(_options, threads);
+  }
+
+  /// Whether interpreters created from these options can cancel in-flight
+  /// invocations with `Interpreter.cancel` and `SignatureRunner.cancel`.
+  ///
+  /// Mirrors `InterpreterApi.Options.isCancellable()` in the official Java
+  /// API. Defaults to false, as in the C API.
+  bool get cancellable => _cancellable;
+
+  /// Enables or disables cancellation of in-flight invocations with
+  /// `Interpreter.cancel` and `SignatureRunner.cancel`.
+  ///
+  /// Mirrors `TfLiteInterpreterOptionsEnableCancellation` in the TensorFlow
+  /// Lite C API (`c_api.h`): "By default it is disabled and calling to
+  /// `TfLiteInterpreterCancel` will return kTfLiteError." The Java
+  /// equivalent is `InterpreterApi.Options.setCancellable`.
+  ///
+  /// Set this before creating the interpreter.
+  set cancellable(bool value) {
+    checkState(!_deleted, message: 'InterpreterOptions already deleted.');
+    checkTfLiteStatus(
+      'TfLiteInterpreterOptionsEnableCancellation',
+      tfliteBinding.TfLiteInterpreterOptionsEnableCancellation(_options, value),
+    );
+    _cancellable = value;
   }
 
   /// Adds delegate to Interpreter Options
@@ -167,13 +194,14 @@ class InterpreterOptions {
   /// Creates equivalent options without hardware delegates.
   ///
   /// Used when interpreter creation cannot apply a configured delegate. CPU
-  /// fallback must retain thread tuning and custom-op registrations rather
-  /// than retrying with an empty options object.
+  /// fallback must retain thread tuning, cancellation and custom-op
+  /// registrations rather than retrying with an empty options object.
   InterpreterOptions copyWithoutDelegates() {
     checkState(!_deleted, message: 'InterpreterOptions already deleted.');
     final copy = InterpreterOptions();
     final threads = _threads;
     if (threads != null) copy.threads = threads;
+    if (_cancellable) copy.cancellable = true;
     if (_hasMediaPipeCustomOps) copy.addMediaPipeCustomOps();
     for (final customOp in _customOps) {
       copy.addCustomOp(
