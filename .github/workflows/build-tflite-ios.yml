@@ -25,10 +25,12 @@ name: Build TFLite C and Metal xcframeworks (iOS)
 # Every output is compared with the published binary it replaces (archs,
 # platform and minimum OS, embedded TF version, exported symbol diff, headers),
 # and the podspec's nmedit hide list is checked against the new TensorFlowLiteC.
-# The references are the frameworks flutter_litert ships today (release
-# tflite-ios-v2.21.0-xnn1, the 2.21.0 build with the pthreadpool patch); that
-# build was checked against tflite-ios-v2.21.0, which was checked against the
-# 2.20.0 releases above.
+# The references are the frameworks flutter_litert 4.1.1 and 4.1.2 ship
+# (release tflite-ios-v2.21.0-xnn1, the 2.21.0 build with the pthreadpool
+# patch); that build was checked against tflite-ios-v2.21.0, which was checked
+# against the 2.20.0 releases above. Built from TF v2.22.0 the embedded
+# version string is 2.22.0 (EXPECTED_TF_VERSION) and the exported symbols
+# differ by what 2.22.0 adds; the slices, platforms and minimum OS must not.
 # Outputs are Actions artifacts with .sha256 files. No release is created.
 
 on:
@@ -55,8 +57,8 @@ permissions:
   actions: read
 
 env:
-  TF_VERSION: v2.21.0
-  EXPECTED_TF_VERSION: 2.21.0
+  TF_VERSION: v2.22.0
+  EXPECTED_TF_VERSION: 2.22.0
   BAZEL_VERSION: 7.7.0
   REF_PODS_ZIP_URL: https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.21.0-xnn1/ios-frameworks.zip
   REF_SPM_BASE_URL: https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.21.0-xnn1
@@ -186,6 +188,12 @@ jobs:
             --jobs=4 \
             //tensorflow/lite/ios:TensorFlowLiteC_framework \
             //tensorflow/lite/ios:TensorFlowLiteCMetal_framework
+
+      # Proof in the log: the pthreadpool bazel compiled carries
+      # pthreadpool_apple_spin.patch (the step fails if not), and whether the
+      # resolved rules_cc still needs the apple_support patch.
+      - name: Show the pthreadpool and rules_cc the build used
+        run: sh scripts/show_tf_apple_deps.sh ~/tf-src --require-pthreadpool-patch
 
       - name: Collect and inspect
         env:
