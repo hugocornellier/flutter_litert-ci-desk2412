@@ -17,6 +17,14 @@ void main() {
     expect(liteRtStatusName(11), 'kLiteRtStatusErrorFailedPrecondition');
   });
 
+  test('names kLiteRtStatusErrorFailedPrecondition, new in LiteRT 2.4.1', () {
+    expect(liteRtStatusName(11), 'kLiteRtStatusErrorFailedPrecondition');
+    expect(
+      describeLiteRtStatus(11),
+      '11 (kLiteRtStatusErrorFailedPrecondition)',
+    );
+  });
+
   test('covers the sparse high ranges, not just 0-11', () {
     expect(liteRtStatusName(100), 'kLiteRtStatusCancelled');
     expect(liteRtStatusName(500), 'kLiteRtStatusErrorFileIO');

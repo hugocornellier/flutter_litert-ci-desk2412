@@ -92,8 +92,9 @@ enum CompiledModelPolicy {
 /// Tensor storage for LiteRT's GPU accelerator, sent as its
 /// `buffer_storage_type` GPU option.
 ///
-/// LiteRT 2.3 (`litert/c/litert_common.h`, `LiteRtDelegateBufferStorageType`)
-/// defines Default = 0, Buffer = 1 and Texture2D = 2, but its GPU delegate
+/// LiteRT 2.3 and 2.4.1 (`litert/c/litert_common.h`,
+/// `LiteRtDelegateBufferStorageType`, unchanged between them) define
+/// Default = 0, Buffer = 1 and Texture2D = 2, but its GPU delegate
 /// (`litert/runtime/accelerators/gpu/ml_drift_delegate_create.cc`) only checks
 /// for Buffer: Texture2D behaves like Default, so it is not offered here.
 ///
