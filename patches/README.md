@@ -290,6 +290,20 @@ the pinned SHA-256). It runs in `build-tflite-ios.yml`, `build-coreml-ios.yml`,
 `scripts/show_tf_apple_deps.sh` reports whether the fetched `rules_apple`
 carries it.
 
+## ios.bzl internal load at v2.22.0 (script, no patch file)
+
+TF v2.22.0's `tensorflow/lite/ios/ios.bzl` loads `apple_static_xcframework`
+from a Google-internal label, `//tools/build_defs/apple:apple_xcframework.bzl`,
+which the public tree does not have (TF master still has it). Every target in
+`//tensorflow/lite/ios` then fails to load: "'tools/build_defs/apple' is not a
+package" (`build-tflite-ios.yml` run 48699770775). `rules_apple` exports the
+same rule from `//apple:apple.bzl`, so `scripts/patch_tf_ios_bzl.sh <tf-src>`
+rewrites that one load line to `@build_bazel_rules_apple//apple:apple.bzl`.
+Only `tflite_ios_xcframework` uses the rule; the frameworks built here
+(`ios_static_framework`) do not, so their contents do not change. The script
+leaves a checkout without the internal load (v2.21.0 and earlier) as is. It
+runs in `build-tflite-ios.yml` and `build-coreml-ios.yml`.
+
 ## Version string at v2.22.0 (no patch)
 
 TF v2.22.0's Bazel builds stamp `TfLiteVersion()` with the wheel version

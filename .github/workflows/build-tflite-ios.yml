@@ -154,6 +154,11 @@ jobs:
       - name: Patch rules_apple so its Python tools use rules_python
         run: sh scripts/patch_tf_rules_apple.sh ~/tf-src
 
+      # TF v2.22.0's ios.bzl loads apple_static_xcframework from a
+      # Google-internal label, so //tensorflow/lite/ios does not load.
+      - name: Point ios.bzl at rules_apple's apple_static_xcframework
+        run: sh scripts/patch_tf_ios_bzl.sh ~/tf-src
+
       - name: Patch pthreadpool to spin longer on Apple (XNNPACK speed, 4.1.1)
         run: sh scripts/patch_tf_pthreadpool.sh ~/tf-src
 
