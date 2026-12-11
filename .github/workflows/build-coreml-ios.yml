@@ -37,6 +37,9 @@ jobs:
     env:
       TF_VERSION: v2.22.0
       EXPECTED_TF_VERSION: 2.22.0
+      # TF v2.22.0 raised TFL_MINIMUM_OS_VERSION (tensorflow/lite/ios/ios.bzl)
+      # from 12.0 to 15.0, the plugin's own iOS floor; the compare accepts it.
+      EXPECTED_MIN_OS: '15.0'
       BAZEL_VERSION: 7.7.0
       REF_ZIP_URL: https://github.com/google-ai-edge/flutter_litert/releases/download/coreml-ios-v1.2.0/TensorFlowLiteCCoreML-spm.xcframework.zip
 

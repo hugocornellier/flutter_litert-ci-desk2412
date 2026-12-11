@@ -59,6 +59,9 @@ permissions:
 env:
   TF_VERSION: v2.22.0
   EXPECTED_TF_VERSION: 2.22.0
+  # TF v2.22.0 raised TFL_MINIMUM_OS_VERSION (tensorflow/lite/ios/ios.bzl)
+  # from 12.0 to 15.0, the plugin's own iOS floor; the compare accepts it.
+  EXPECTED_MIN_OS: '15.0'
   BAZEL_VERSION: 7.7.0
   REF_PODS_ZIP_URL: https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.21.0-xnn1/ios-frameworks.zip
   REF_SPM_BASE_URL: https://github.com/google-ai-edge/flutter_litert/releases/download/tflite-ios-v2.21.0-xnn1
@@ -350,7 +353,7 @@ jobs:
           {
             echo '### Comparison with the published tflite-ios-v2.21.0-xnn1 frameworks'
             echo '```'
-            grep -h -E '^(#####|=== slice|archs|size|--- .*\[|build version|global symbols|added|removed|version strings|Headers|Modules|bundle|RESULT|FAIL)' ~/out/verify/compare-*.txt
+            grep -h -E '^(#####|=== slice|archs|size|--- .*\[|build version|global symbols|added|removed|version strings|Headers|Modules|bundle|RESULT|FAIL|NOTE)' ~/out/verify/compare-*.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $status
