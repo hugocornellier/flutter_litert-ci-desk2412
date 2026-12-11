@@ -92,8 +92,9 @@ enum CompiledModelPolicy {
 /// Tensor storage for LiteRT's GPU accelerator, sent as its
 /// `buffer_storage_type` GPU option.
 ///
-/// LiteRT 2.3 (`litert/c/litert_common.h`, `LiteRtDelegateBufferStorageType`)
-/// defines Default = 0, Buffer = 1 and Texture2D = 2, but its GPU delegate
+/// LiteRT 2.3 and 2.4.1 (`litert/c/litert_common.h`,
+/// `LiteRtDelegateBufferStorageType`, unchanged between them) define
+/// Default = 0, Buffer = 1 and Texture2D = 2, but its GPU delegate
 /// (`litert/runtime/accelerators/gpu/ml_drift_delegate_create.cc`) only checks
 /// for Buffer: Texture2D behaves like Default, so it is not offered here.
 ///
@@ -112,8 +113,8 @@ enum GpuStorageType {
 /// GPU API used by Android's OpenCL/OpenGL accelerator, sent as its `backend`
 /// GPU option.
 ///
-/// LiteRT 2.3 (`litert/c/litert_common.h`, `LiteRtGpuBackend`, identical at
-/// tags v2.3.0 and v2.3.2) defines Automatic = 0, OpenCl = 1, WebGpu = 2 and
+/// LiteRT 2.3 and 2.4.1 (`litert/c/litert_common.h`, `LiteRtGpuBackend`,
+/// identical at tags v2.3.0, v2.3.2 and v2.4.1) define Automatic = 0, OpenCl = 1, WebGpu = 2 and
 /// OpenGl = 3. Of the accelerators this plugin bundles, only Android's
 /// (`libLiteRtClGlAccelerator.so`,
 /// `litert/runtime/accelerators/gpu/ml_drift_cl_gl_accelerator.cc`) reads it,
@@ -131,7 +132,7 @@ enum GpuBackend {
   openCl,
 
   /// OpenGL ES: `backend = 3`. LiteRT's own comment on the value
-  /// (`litert/c/litert_common.h`, tag v2.3.2) reads:
+  /// (`litert/c/litert_common.h`, tags v2.3.2 and v2.4.1) reads:
   ///
   /// ```c
   /// kLiteRtGpuBackendOpenGl = 3,  // Experimental, do not use.

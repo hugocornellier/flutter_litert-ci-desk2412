@@ -1325,7 +1325,8 @@ Pointer<Void> _createOptions(LiteRtBindings rt, int acceleratorMask) {
 ///
 /// The keys and values are those LiteRT's parser reads in
 /// `litert/c/options/litert_gpu_options.cc` (`LrtCreateGpuOptionsFromToml`),
-/// identical at the v2.3.0 and v2.3.2 tags, with the enums of
+/// identical at the v2.3.0 and v2.3.2 tags and still read the same way at
+/// v2.4.1, with the enums of
 /// `litert/c/litert_common.h`: `precision` is a `LiteRtDelegatePrecision`
 /// (Fp32 = 2), `buffer_storage_type` a `LiteRtDelegateBufferStorageType`
 /// (Buffer = 1) and `backend` a `LiteRtGpuBackend` (OpenCl = 1,

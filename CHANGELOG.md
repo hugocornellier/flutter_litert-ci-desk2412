@@ -24,6 +24,10 @@
   * Use a different `GpuCompilationCache` key when either setting changes.
   * Like `gpuCache`, both are used only by the GPU attempt, and
     `copyWith(policy: ...)` keeps them.
+* **LiteRT 2.4.1 status name.** `describeLiteRtStatus(11)` now reads
+  `11 (kLiteRtStatusErrorFailedPrecondition)`, the status LiteRT 2.4.1 added
+  to `litert/c/litert_common.h`, instead of an unknown code.
+
 ### Interpreter
 
 * **TensorFlow Lite 2.22.0 tensor types.** `TensorType` gains `bfloat16`

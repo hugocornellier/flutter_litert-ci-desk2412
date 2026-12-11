@@ -15,6 +15,14 @@ void main() {
     expect(liteRtStatusName(5), 'kLiteRtStatusErrorUnsupported');
   });
 
+  test('names kLiteRtStatusErrorFailedPrecondition, new in LiteRT 2.4.1', () {
+    expect(liteRtStatusName(11), 'kLiteRtStatusErrorFailedPrecondition');
+    expect(
+      describeLiteRtStatus(11),
+      '11 (kLiteRtStatusErrorFailedPrecondition)',
+    );
+  });
+
   test('covers the sparse high ranges, not just 0-10', () {
     expect(liteRtStatusName(100), 'kLiteRtStatusCancelled');
     expect(liteRtStatusName(500), 'kLiteRtStatusErrorFileIO');
@@ -32,7 +40,7 @@ void main() {
 
   test('returns null for codes it does not know', () {
     // Gaps between the subsystem ranges are genuinely unassigned.
-    expect(liteRtStatusName(11), isNull);
+    expect(liteRtStatusName(12), isNull);
     expect(liteRtStatusName(42), isNull);
     expect(liteRtStatusName(999), isNull);
     expect(liteRtStatusName(-1), isNull);
