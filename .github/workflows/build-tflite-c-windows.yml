@@ -82,6 +82,25 @@ jobs:
               '  # Removed for shared DLL build: TFL_STATIC_LIBRARY_BUILD'
           )
 
+          # 2b. TfLiteSignatureRunnerCancel is declared TFL_CAPI_EXPORT only in
+          #     c_api_experimental.h, which c_api.cc (where it is defined) does
+          #     not include, so MSVC never sees dllexport on it. Include it.
+          replace_once(
+              'tf-src/tensorflow/lite/core/c/c_api.cc',
+              '#include "tensorflow/lite/core/c/c_api_types.h"\n',
+              '#include "tensorflow/lite/core/c/c_api_types.h"\n'
+              '#include "tensorflow/lite/core/c/c_api_experimental.h"\n'
+          )
+
+          # 2c. TfLiteTensorGetDimsSignature has no TFL_CAPI_EXPORT in common.h
+          #     (no common.h function has), so the DLL does not export it.
+          replace_once(
+              'tf-src/tensorflow/lite/core/c/common.h',
+              'const TfLiteIntArray* TfLiteTensorGetDimsSignature(const TfLiteTensor* t);',
+              'TFL_CAPI_EXPORT const TfLiteIntArray* TfLiteTensorGetDimsSignature(\n'
+              '    const TfLiteTensor* t);'
+          )
+
           # 3. Create a stub that references XNNPack functions, forcing the
           #    linker to pull them from the static library into the DLL.
           stub = pathlib.Path('tf-src/tensorflow/lite/c/force_xnnpack_link.cc')
