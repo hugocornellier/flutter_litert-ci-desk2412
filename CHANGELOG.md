@@ -57,6 +57,107 @@
   * Use a different `GpuCompilationCache` key when either setting changes.
   * Like `gpuCache`, both are used only by the GPU attempt, and
     `copyWith(policy: ...)` keeps them.
+* **LiteRT 2.4.1 status name.** `describeLiteRtStatus(11)` now reads
+  `11 (kLiteRtStatusErrorFailedPrecondition)`, the status LiteRT 2.4.1 added
+  to `litert/c/litert_common.h`, instead of an unknown code.
+
+### Interpreter
+
+* **TensorFlow Lite 2.22.0 tensor types.** `TensorType` gains `bfloat16`
+  (19), `int2` (20), `uint4` (21), `float8e4m3fn` (22) and `float8e5m2`
+  (23), mirroring `kTfLiteBFloat16`, `kTfLiteInt2`, `kTfLiteUInt4`,
+  `kTfLiteFloat8E4M3FN` and `kTfLiteFloat8E5M2` in `tflite_types.h`.
+  `Tensor.type` reported such tensors as `TensorType.noType` before. `List`
+  conversion is not offered for the new types: read and write them as bytes.
+* **Cancellation.** `InterpreterOptions.cancellable` turns on
+  `TfLiteInterpreterOptionsEnableCancellation`, the C API counterpart of
+  Java's `InterpreterApi.Options.setCancellable`. `Interpreter.cancel()`
+  calls `TfLiteInterpreterCancel` and returns whether it was accepted: false
+  unless `cancellable` was set. It only stops an invocation already running
+  in another isolate, such as one started through `IsolateInterpreter`: the
+  next invoke clears the request. `copyWithoutDelegates()` keeps
+  `cancellable`.
+  * `SignatureRunner.cancel()` likewise returns false unless `cancellable`
+    was set; its documentation now says so.
+  * On the web, `cancellable` is recorded but TFLite.js has no cancellation,
+    so `cancel()` returns false.
+* **`Interpreter.inputTensorCount` and `outputTensorCount`**, mirroring
+  `TfLiteInterpreterGetInputTensorCount` and
+  `TfLiteInterpreterGetOutputTensorCount` (Java's `getInputTensorCount()` and
+  `getOutputTensorCount()`), without building the tensor lists.
+* **`Interpreter.schemaVersion`**, mirroring `TfLiteSchemaVersion()` (Java's
+  `TensorFlowLite.schemaVersion()`): the TFLite flatbuffer schema version the
+  runtime supports, 3. It throws `UnsupportedError` on the web.
+* **TensorFlow Lite 2.22.0 headers.** The vendored `tflite_types.h`,
+  `common.h` and `xnnpack_delegate.h` and their generated bindings are now
+  those of TensorFlow 2.22.0, adding `kTfLiteMultiAxisQuantization` and the
+  XNNPACK flag `TFLITE_XNNPACK_DELEGATE_FLAG_DISABLE_DYNAMICALLY_QUANTIZED_OPS`
+  (`0x800`), which can be passed in `XNNPackDelegateOptions(flags:)`.
+* **Error reporter.** `InterpreterOptions.errorReporter` takes a
+  `void Function(String message)` and installs it with
+  `TfLiteInterpreterOptionsSetErrorReporter` ("Sets a custom error reporter
+  for interpreter execution", `c_api.h`). The runtime's printf-style message
+  is formatted natively and delivered asynchronously, in order, to the
+  isolate that set the reporter, also when the interpreter runs in another
+  isolate. Interpreters keep their reporter after the options are deleted,
+  `copyWithoutDelegates()` copies it, and setting `null` restores the
+  default reporter. Errors raised while the model loads still go to the
+  default reporter.
+  * It needs flutter_litert's native helper library, which every app
+    bundles; otherwise the setter throws `UnsupportedError`. The prebuilt
+    macOS helper library must be rebuilt to contain it.
+  * On the web the reporter is recorded but never called: TFLite.js has no
+    error reporter hook.
+* **`Tensor.shapeSignature`**, mirroring `TfLiteTensorGetDimsSignature`
+  (Java's `Tensor.shapeSignature()`): the shape with `-1` for unknown
+  dimensions, or `shape` when the model stores no signature. It throws
+  `UnsupportedError` on runtimes that do not export it (Google Play services,
+  the current Windows library) and on the web.
+* **`Interpreter.extensionApisVersion`**, mirroring
+  `TfLiteExtensionApisVersion()`. It throws `UnsupportedError` on runtimes
+  that lack it (Google Play services) and on the web.
+* **`Interpreter.runSignature(inputs, outputs, [signatureKey])`**, the
+  official Java `Interpreter.runSignature`: resizes and fills the named
+  inputs, invokes, and copies the named outputs. Without a key it uses the
+  default signature, as `TfLiteInterpreterGetSignatureRunner(NULL)` does:
+  the signature on the primary subgraph, or a placeholder over the model's
+  inputs and outputs when it has no signatures. Runners are kept per key until `close()`. It throws
+  `UnsupportedError` on the web, where TFLite.js has no signatures.
+* **XNNPACK flags and weights cache.**
+  * `XNNPackDelegateFlags` names every `TFLITE_XNNPACK_DELEGATE_FLAG_*`
+    value of TensorFlow 2.22.0, including `disableDynamicallyQuantizedOps`
+    (`0x800`), for `XNNPackDelegateOptions(flags:)`.
+  * `XNNPackDelegate.flags` mirrors `TfLiteXNNPackDelegateGetFlags`.
+  * `XNNPackDelegate.canUseInMemoryWeightCacheProvider` and
+    `inMemoryFilePath` mirror `TfLiteXNNPackDelegateCanUseInMemoryWeightCacheProvider`
+    and `TfLiteXNNPackDelegateInMemoryFilePath`.
+  * `XNNPackWeightsCache` mirrors the `TfLiteXNNPackDelegateWeightsCache*`
+    functions (`Create`, `CreateWithSize`, `FinalizeSoft`, `FinalizeHard`,
+    `Delete`): one cache shared by several delegates through
+    `XNNPackDelegateOptions(weightsCache:)`, finalized after the first
+    interpreter is built.
+  * On the web the delegate is a no-op that echoes its flags, and the weights
+    cache and `inMemoryFilePath` throw `UnsupportedError`. The Google Play
+    services runtime has no XNNPACK C API.
+* **Custom tensor allocations.** `Interpreter.setCustomAllocationForTensor`
+  mirrors `TfLiteInterpreterSetCustomAllocationForTensor` in
+  `c_api_experimental.h` (marked experimental there): a tensor reads and
+  writes a `CustomAllocation` (the C `TfLiteCustomAllocation`) instead of the
+  interpreter's arena, for example to read an output in place.
+  * `CustomAllocation(bytes)` allocates zeroed memory aligned to 64 bytes
+    (`kDefaultTensorAlignment`); `CustomAllocation.fromPointer` wraps memory
+    the caller owns. The interpreter holds each allocation until `close()`,
+    and `free()` refuses to free one still in use.
+  * `CustomAllocationFlags.none` and `skipAlignCheck` mirror
+    `TfLiteCustomAllocationFlags`.
+  * Setting one marks the interpreter unallocated, as the C API requires
+    `TfLiteInterpreterAllocateTensors` afterwards; a buffer smaller than its
+    tensor makes `allocateTensors()` throw.
+  * `Interpreter.getInputTensorIndex` and `getOutputTensorIndex` mirror
+    `TfLiteInterpreterGetInputTensorIndex` and
+    `TfLiteInterpreterGetOutputTensorIndex`, with a range check the C
+    functions lack.
+  * All of these throw `UnsupportedError` on the web.
 
 ## 4.3.0
 

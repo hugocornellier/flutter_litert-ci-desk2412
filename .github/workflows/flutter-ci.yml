@@ -315,6 +315,13 @@ jobs:
         working-directory: example
         run: xvfb-run -a flutter test integration_test/interpreter_coexistence_test.dart -d linux --timeout 600s
 
+      # InterpreterOptions.errorReporter goes through the native helper
+      # library (tflite_custom_ops) the app bundles, so only a built app can
+      # run it.
+      - name: Run Interpreter error reporter tests (Linux desktop)
+        working-directory: example
+        run: xvfb-run -a flutter test integration_test/interpreter_error_reporter_test.dart -d linux --timeout 600s
+
       # The tools the Test Lab model matrix runs with (the model manifest and
       # the shard report merger). They are pure Dart, but flutter test first
       # builds the example's native dependencies for the test runner, about
@@ -378,6 +385,10 @@ jobs:
       - name: Run Interpreter/CompiledModel coexistence tests (Windows desktop)
         working-directory: example
         run: flutter test integration_test/interpreter_coexistence_test.dart -d windows --timeout 600s
+
+      - name: Run Interpreter error reporter tests (Windows desktop)
+        working-directory: example
+        run: flutter test integration_test/interpreter_error_reporter_test.dart -d windows --timeout 600s
 
   # The Flex addon host on Windows, as its own job: inference, training and
   # weight persistence through libtensorflowlite_flex-win.dll inside a built
@@ -643,6 +654,7 @@ jobs:
           script: |
             bash ../scripts/android_flutter_test.sh integration_test/compiled_model_test.dart --timeout 600s
             bash ../scripts/android_flutter_test.sh integration_test/interpreter_coexistence_test.dart --timeout 600s
+            bash ../scripts/android_flutter_test.sh integration_test/interpreter_error_reporter_test.dart --timeout 600s
 
       # Kept when the job did not pass or a launch had to be tried again: the
       # device log shows what the emulator did while flutter test was silent.
