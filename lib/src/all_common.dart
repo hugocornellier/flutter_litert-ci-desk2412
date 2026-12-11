@@ -6,12 +6,19 @@ export 'unsupported/android_runtime_init.dart'
 export 'compiled_model/compiled_model.dart'
     show
         Accelerator,
+        AcceleratorDelegationMetrics,
         CompiledModel,
         CompiledModelConfig,
         CompiledModelPolicy,
+        CpuKernelMode,
+        CpuOptions,
+        DelegationMetrics,
         GpuBackend,
         GpuCompilationCache,
+        GpuOptions,
+        GpuPriority,
         GpuStorageType,
+        GpuWaitType,
         Precision,
         TensorBufferMode;
 export 'compiled_model/compiled_model_selection.dart';
