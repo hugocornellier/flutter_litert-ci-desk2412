@@ -18,6 +18,13 @@
   unsigned int4 in `DEQUANTIZE`, fp16 and bf16 in `UNPACK`, fp16 in
   `TRANSPOSE` and `DYNAMIC_UPDATE_SLICE`, up to 8D `TRANSPOSE`, and the
   FLOAT8_E4M3FN and FLOAT8_E5M2 types. The C API is unchanged.
+  * The Windows DLL now also exports `TfLiteSignatureRunnerCancel` and
+    `TfLiteTensorGetDimsSignature`, as the Linux library already did, so
+    `SignatureRunner.cancel()` and `Tensor.shapeSignature` work on Windows.
+    The build adds the export markers the TensorFlow sources leave out: the
+    first is declared `TFL_CAPI_EXPORT` only in `c_api_experimental.h`, which
+    `c_api.cc` does not include, and `common.h` declares the second without
+    it. No export was removed.
 * Android `Interpreter` and `CompiledModel`: LiteRT 2.3.2 to 2.4.1, from the
   `litert` and `litert-gpu` 2.4.1 AARs on Google Maven (2.4.2, also on Maven,
   has no release notes yet). The libraries, ABIs and exported functions the
@@ -170,8 +177,8 @@
 * **`Tensor.shapeSignature`**, mirroring `TfLiteTensorGetDimsSignature`
   (Java's `Tensor.shapeSignature()`): the shape with `-1` for unknown
   dimensions, or `shape` when the model stores no signature. It throws
-  `UnsupportedError` on runtimes that do not export it (Google Play services,
-  the current Windows library) and on the web.
+  `UnsupportedError` on runtimes that do not export it (Google Play services)
+  and on the web.
 * **`Interpreter.extensionApisVersion`**, mirroring
   `TfLiteExtensionApisVersion()`. It throws `UnsupportedError` on runtimes
   that lack it (Google Play services) and on the web.

@@ -92,8 +92,6 @@ void main() {
   });
 
   group('SignatureRunner.cancel', () {
-    // TfLiteSignatureRunnerCancel is not exported by the shipped Windows
-    // TFLite C library, and the Windows unit job does not run this file.
     test('returns false when cancellation is not enabled', () {
       final interpreter = _interpreter(_signatureModel, cancellable: false);
       final runner = interpreter.getSignatureRunner('infer');
