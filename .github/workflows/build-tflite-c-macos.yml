@@ -106,8 +106,12 @@ jobs:
       - name: Build arm64 slice
         working-directory: tf-src
         run: |
+          # ML_WHEEL_TYPE=release: without it TF v2.22.0's bazel build stamps
+          # TfLiteVersion() with a "-dev0+selfbuilt" suffix ("2.22.0-dev0+selfbuilt");
+          # with it the suffix is empty, as in the CMake x86_64 macOS slice.
           USE_BAZEL_VERSION=$BAZEL_VERSION bazelisk build -c opt \
             --cpu=darwin_arm64 \
+            --repo_env=ML_WHEEL_TYPE=release \
             --macos_minimum_os=$ARM64_MIN_MACOS \
             --define=tflite_with_xnnpack=true \
             //tensorflow/lite/c:tensorflowlite_c
@@ -123,7 +127,10 @@ jobs:
       - name: Smoke test arm64 slice
         run: |
           clang -arch arm64 -O1 -o smoke scripts/tflite_c_smoke.c
-          ./smoke "$PWD/libtensorflowlite_c-arm64.dylib" test/assets/add.tflite "${TF_REF#v}"
+          ./smoke "$PWD/libtensorflowlite_c-arm64.dylib" test/assets/add.tflite "${TF_REF#v}" > smoke.out
+          cat smoke.out
+          # Exact version, no "-dev0+selfbuilt" suffix (see the build step).
+          grep -qx "TfLiteVersion: ${TF_REF#v}" smoke.out
 
       - name: Record build info
         run: |

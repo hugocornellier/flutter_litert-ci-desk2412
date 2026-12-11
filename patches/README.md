@@ -256,6 +256,50 @@ CoreML choices. `coreml_delegate_test.dart` uses the species classifier to
 assert that this global-MEAN path stays delegated instead of silently retrying
 on CPU.
 
+## rules_apple_rules_python_py_rules.patch
+
+Makes the Python tools of `rules_apple` 3.5.1 (`codesigningtool`, `bundletool`,
+`plisttool` and the others under `tools/`) load `py_binary`, `py_library` and
+`py_test` from `@rules_python` instead of using Bazel's built-in rules. Like the
+two patches below it patches a Bazel dependency, not the TensorFlow tree.
+
+**Why.** TF v2.22.0 moved to a newer `rules_python` and its `.bazelrc` sets
+`bootstrap_impl=script`. The Python toolchain then hands every `py_binary` the
+`rules_python` launcher template, whose placeholders (`%interpreter_args%`,
+`%runtime_venv_symlinks%`) only `rules_python`'s own `py_binary` fills in.
+`rules_apple` 3.5.1 declares its tools with Bazel 7's built-in `py_binary`, so
+the launcher runs `python3 '%interpreter_args%'` and the first `SignBinary` of
+a `macos_dylib` (the macOS Core ML and Metal delegate dylibs) fails with
+`can't open file '.../%interpreter_args%'`. `bootstrap_impl=system_python`
+only moves the failure ("dictionary update sequence element #0 has length 1").
+Later `rules_apple` releases load these rules from `@rules_python`; this patch
+does the same for 3.5.1. Reproduced locally at v2.22.0: an unpatched
+`bazel build @build_bazel_rules_apple//tools/codesigningtool` produces a
+launcher that fails with that error, the patched one prints the tool's usage.
+
+**What it does.** Adds `load("@rules_python//python:<rule>.bzl", "<rule>")`
+for each of `py_binary`, `py_library` and `py_test` that a `rules_apple` BUILD
+file uses, at the top of the 19 files that use them. Nothing else changes.
+
+**How it is applied.** `scripts/patch_tf_rules_apple.sh <tf-src>` copies the
+patch into the checkout's `third_party/` and adds it as `patch_file` to the
+`build_bazel_rules_apple` archive in `tensorflow/workspace2.bzl` (SHA-256 still
+checked; the script fails unless the checkout fetches `rules_apple` 3.5.1 at
+the pinned SHA-256). It runs in `build-tflite-ios.yml`, `build-coreml-ios.yml`,
+`build-metal-macos.yml` and `build-coreml-macos.yml`.
+`scripts/show_tf_apple_deps.sh` reports whether the fetched `rules_apple`
+carries it.
+
+## Version string at v2.22.0 (no patch)
+
+TF v2.22.0's Bazel builds stamp `TfLiteVersion()` with the wheel version
+suffix of `@tf_wheel_version_suffix`, which defaults to `-dev0+selfbuilt`
+(the macOS arm64 slice reported `2.22.0-dev0+selfbuilt`). The Apple runtime
+builds pass `--repo_env=ML_WHEEL_TYPE=release`, which makes the suffix empty,
+so `Interpreter.version` is `2.22.0` on every slice, as the CMake-built macOS
+x86_64 slice already reports. `build-tflite-c-macos.yml` checks the exact
+string.
+
 ## apple_support_objc_compile_actions.patch
 
 Makes the Apple C/C++ toolchain of TensorFlow v2.21.0 and v2.22.0 pass its compile flags
