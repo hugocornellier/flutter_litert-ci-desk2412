@@ -283,7 +283,9 @@ class Tensor {
 }
 
 /// Bytes per element for fixed-width tensor types, or -1 when the element
-/// width is not a per-element constant (strings, packed int4, resources).
+/// width is not a per-element constant (strings, packed int2/int4/uint4,
+/// resources). Mirrors `TfLiteTypeGetSize` in TensorFlow 2.22.0, which
+/// returns 0 for those types.
 int _fixedElementByteSize(TensorType type) {
   switch (type) {
     case TensorType.float32:
@@ -298,16 +300,21 @@ int _fixedElementByteSize(TensorType type) {
     case TensorType.int16:
     case TensorType.uint16:
     case TensorType.float16:
+    case TensorType.bfloat16:
       return 2;
     case TensorType.int8:
     case TensorType.uint8:
     case TensorType.boolean:
+    case TensorType.float8e4m3fn:
+    case TensorType.float8e5m2:
       return 1;
     case TensorType.complex128:
       return 16;
     case TensorType.noType:
     case TensorType.string:
+    case TensorType.int2:
     case TensorType.int4:
+    case TensorType.uint4:
     case TensorType.resource:
     case TensorType.variant:
       return -1;

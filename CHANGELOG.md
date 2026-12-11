@@ -24,6 +24,19 @@
   * Use a different `GpuCompilationCache` key when either setting changes.
   * Like `gpuCache`, both are used only by the GPU attempt, and
     `copyWith(policy: ...)` keeps them.
+### Interpreter
+
+* **TensorFlow Lite 2.22.0 tensor types.** `TensorType` gains `bfloat16`
+  (19), `int2` (20), `uint4` (21), `float8e4m3fn` (22) and `float8e5m2`
+  (23), mirroring `kTfLiteBFloat16`, `kTfLiteInt2`, `kTfLiteUInt4`,
+  `kTfLiteFloat8E4M3FN` and `kTfLiteFloat8E5M2` in `tflite_types.h`.
+  `Tensor.type` reported such tensors as `TensorType.noType` before. `List`
+  conversion is not offered for the new types: read and write them as bytes.
+* **TensorFlow Lite 2.22.0 headers.** The vendored `tflite_types.h`,
+  `common.h` and `xnnpack_delegate.h` and their generated bindings are now
+  those of TensorFlow 2.22.0, adding `kTfLiteMultiAxisQuantization` and the
+  XNNPACK flag `TFLITE_XNNPACK_DELEGATE_FLAG_DISABLE_DYNAMICALLY_QUANTIZED_OPS`
+  (`0x800`), which can be passed in `XNNPackDelegateOptions(flags:)`.
 
 ## 4.3.0
 
