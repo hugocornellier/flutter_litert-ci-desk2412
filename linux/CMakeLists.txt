@@ -135,7 +135,7 @@ if(FLUTTER_LITERT_TARGET_IS_X86_64)
   if(FLUTTER_LITERT_BUNDLE_DESKTOP_RUNTIME)
     flutter_litert_fetch_lib(
       "${CMAKE_CURRENT_SOURCE_DIR}/lib/libLiteRtWebGpuAccelerator.so"
-      "https://github.com/google-ai-edge/flutter_litert/releases/download/litert-desktop-gpu-v2.4.1/libLiteRtWebGpuAccelerator.so"
+      "https://github.com/hugocornellier/flutter_litert-ci-desk2412/releases/download/litert-desktop-gpu-v2.4.1/libLiteRtWebGpuAccelerator.so"
       "c4343e7fa26a382432a48add27339f7a4b5d30502b3cca65a474bf6bcfc22d1e")
     list(APPEND flutter_litert_bundled_libraries
       # LiteRT Next runtime (CompiledModel API) + WebGPU/Vulkan GPU accelerator,
