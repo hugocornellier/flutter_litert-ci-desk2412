@@ -126,6 +126,16 @@ jobs:
         working-directory: example/flex_test_host
         run: flutter test -d macos integration_test
 
+      # Sandbox only (hugocornellier/flutter_litert-ci-desk2412): not for
+      # upstream. Xcode's Swift Package Manager names a local package after its
+      # directory, and this checkout's directory is flutter_litert-ci-desk2412,
+      # so it refuses the plugin's flutter_litert override. The example app
+      # uses a copy of the checkout named flutter_litert instead.
+      - name: Sandbox only, give the package its own directory name
+        run: |
+          cp -R "$GITHUB_WORKSPACE" "$RUNNER_TEMP/flutter_litert"
+          sed -i '' "s|^    path: \.\./\$|    path: $RUNNER_TEMP/flutter_litert|" example/pubspec.yaml
+          grep -n -A1 "^  flutter_litert:" example/pubspec.yaml
       - name: Install example app dependencies
         working-directory: example
         run: flutter pub get
@@ -981,6 +991,16 @@ jobs:
           ./scripts/use_local_coreml_xcframework.sh \
             "$GITHUB_WORKSPACE/ios/TensorFlowLiteCCoreML.xcframework"
 
+      # Sandbox only (hugocornellier/flutter_litert-ci-desk2412): not for
+      # upstream. Xcode's Swift Package Manager names a local package after its
+      # directory, and this checkout's directory is flutter_litert-ci-desk2412,
+      # so it refuses the plugin's flutter_litert override. The example app
+      # uses a copy of the checkout named flutter_litert instead.
+      - name: Sandbox only, give the package its own directory name
+        run: |
+          cp -R "$GITHUB_WORKSPACE" "$RUNNER_TEMP/flutter_litert"
+          sed -i '' "s|^    path: \.\./\$|    path: $RUNNER_TEMP/flutter_litert|" example/pubspec.yaml
+          grep -n -A1 "^  flutter_litert:" example/pubspec.yaml
       - name: Install example app dependencies
         working-directory: example
         run: flutter pub get
