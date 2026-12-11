@@ -16,6 +16,11 @@ class Interpreter {
     'Interpreter.version is not supported on this platform',
   );
 
+  /// The major version of the model file schema the runtime supports.
+  static int get schemaVersion => throw UnsupportedError(
+    'Interpreter.schemaVersion is not supported on this platform',
+  );
+
   int get lastInferenceDurationMicroseconds => throw UnsupportedError(
     'Interpreter.lastInferenceDurationMicroseconds is not supported on this platform',
   );
@@ -82,6 +87,21 @@ class Interpreter {
   /// Runs inference for the loaded graph.
   void invoke() => throw UnsupportedError(
     'Interpreter.invoke is not supported on this platform',
+  );
+
+  /// Requests cancellation of the in-flight [invoke].
+  bool cancel() => throw UnsupportedError(
+    'Interpreter.cancel is not supported on this platform',
+  );
+
+  /// The number of input tensors of the model.
+  int get inputTensorCount => throw UnsupportedError(
+    'Interpreter.inputTensorCount is not supported on this platform',
+  );
+
+  /// The number of output tensors of the model.
+  int get outputTensorCount => throw UnsupportedError(
+    'Interpreter.outputTensorCount is not supported on this platform',
   );
 
   /// Run for single input and output
