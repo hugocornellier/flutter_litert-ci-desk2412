@@ -186,9 +186,13 @@ jobs:
           # --config=ios --cpu=<cpu>, as the 2.20.0 iOS workflows did. TF 2.21's
           # --config=ios_<cpu> also sets --platforms=@build_bazel_apple_support//...,
           # and with it Objective-C compiles fail with "DEVELOPER_DIR not set".
+          # ML_WHEEL_TYPE=release: without it TF v2.22.0's bazel build stamps
+          # TfLiteVersion() with a "-dev0+selfbuilt" suffix ("2.22.0-dev0+selfbuilt");
+          # with it the suffix is empty, as in the CMake x86_64 macOS slice.
           USE_BAZEL_VERSION=$BAZEL_VERSION bazelisk build -c opt \
             --config=ios \
             --cpu=${MATRIX_CONFIG} \
+            --repo_env=ML_WHEEL_TYPE=release \
             --local_ram_resources=HOST_RAM*0.7 \
             --jobs=4 \
             //tensorflow/lite/ios:TensorFlowLiteC_framework \
