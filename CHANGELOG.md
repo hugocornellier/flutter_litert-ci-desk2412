@@ -1,5 +1,33 @@
 ## Unreleased
 
+### Runtime updates
+
+* iOS and macOS `Interpreter`: TensorFlow Lite 2.21.0 to 2.22.0, built from
+  the TensorFlow v2.22.0 tag the same way as 2.21.0, with
+  `patches/pthreadpool_apple_spin.patch` (the 4.1.1 XNNPACK speed fix: the
+  pthreadpool TensorFlow 2.22.0 pins still has no GCD backend on Apple).
+  `Interpreter.version` now reports `2.22.0` on these platforms.
+  * iOS: `TensorFlowLiteC`, `TensorFlowLiteCMetal` and
+    `TensorFlowLiteCCoreML` (with the Core ML NPU entry points) come from
+    one build and one release, `tflite-ios-v2.22.0-xnn1`, for both
+    CocoaPods and SwiftPM; SwiftPM's Core ML framework no longer comes from
+    `coreml-ios-v1.2.0`. TensorFlow 2.22.0 raised the frameworks' minimum
+    iOS from 12.0 to 15.0, which is already the plugin's minimum.
+  * macOS: `libtensorflowlite_c-mac.dylib` (arm64 and x86_64, same minimum
+    macOS as before), `libtensorflowlite_gpu-mac.dylib` and
+    `libtensorflowlite_coreml-mac.dylib` are rebuilt from v2.22.0.
+  * The C API adds `TfLiteTensorDataFreeWithAllocator`,
+    `TfLiteTensorReallocWithAllocator` and
+    `TfLiteTensorResizeMaybeCopyWithAllocator` and removes nothing, so the
+    plugin's bindings do not change.
+  * `patches/litert_coreml_npu_ios.patch` is regenerated with full context
+    for v2.22.0: applied with zero context, its hunks landed in the wrong
+    methods and still applied cleanly.
+  * `flutter_litert_flex` 2.1.0 (Flex built from TensorFlow 2.21.0) works
+    unchanged with the 2.22.0 libraries on macOS and on the iOS simulator
+    (inference, training, signatures, several delegates), so it is not
+    rebuilt.
+
 ### CompiledModel
 
 * **GPU storage type and backend.** `CompiledModelConfig` takes a
